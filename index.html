@@ -540,16 +540,26 @@ const RATES=[["85","Today — 888 reviews justify it"],["100","After Project 1 s
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const KEY="lj_tracker_v3";
-function defaultState(){return{done:[],gates:[],content:{},camDone:0,camIdx:Math.floor(Math.random()*CAMERA.length),craft:[],spine:{},projStatus:{},projDel:[],notes:{},links:{},diary:[],budget:{},certStatus:{},certChk:[],market:[],rates:{},streak:0,lastDay:"",startDate:todayStr(),wOv:null,dOv:null,gtv:[],planb:[],income:{},trips:[]};}
+function defaultState(){return{done:[],gates:[],content:{},camDone:0,camIdx:Math.floor(Math.random()*CAMERA.length),craft:[],spine:{},projStatus:{},projDel:[],notes:{},links:{},diary:[],budget:{},certStatus:{},certChk:[],market:[],rates:{},streak:0,lastDay:"",startDate:todayStr(),wOv:null,dOv:null,gtv:[],planb:[],income:{},trips:[],cur:null};}
 function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 let state;
 try{state=Object.assign(defaultState(),JSON.parse(localStorage.getItem(KEY)||"{}"));}catch(e){state=defaultState();}
 function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+/* v3.2 migration: initialize the progress cursor once, from legacy overrides or the old calendar position */
+initCursor();save();
 function yesterdayStr(){const y=new Date();y.setDate(y.getDate()-1);return y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");}
 function touch(){const td=todayStr();if(state.lastDay===td)return;state.streak=(state.lastDay===yesterdayStr())?state.streak+1:1;state.lastDay=td;}
 function dispStreak(){if(state.lastDay===todayStr()||state.lastDay===yesterdayStr())return state.streak;return 0;}
-function curWeek(){if(state.wOv)return Math.min(TOTAL_WEEKS,Math.max(1,state.wOv));const diff=Math.floor((new Date(todayStr())-new Date(state.startDate))/864e5);return Math.min(TOTAL_WEEKS,Math.max(1,Math.floor(diff/7)+1));}
-function curDay(){if(state.dOv)return Math.min(7,Math.max(1,state.dOv));const diff=Math.floor((new Date(todayStr())-new Date(state.startDate))/864e5);return Math.min(7,Math.max(1,(diff%7)+1));}
+function curWeek(){return state.cur?Math.min(TOTAL_WEEKS,Math.max(1,state.cur.w)):1;}
+function curDay(){return state.cur?Math.min(7,Math.max(1,state.cur.d)):1;}
+/* calendar position (real days since start) — used only for the delta badge + still-calendar features */
+function calWeek(){const diff=Math.floor((new Date(todayStr())-new Date(state.startDate))/864e5);return Math.min(TOTAL_WEEKS,Math.max(1,Math.floor(diff/7)+1));}
+function calDay(){const diff=Math.floor((new Date(todayStr())-new Date(state.startDate))/864e5);return Math.min(7,Math.max(1,(diff%7)+1));}
+function advanceDay(){if(!state.cur)state.cur={w:1,d:1};let w=state.cur.w,d=state.cur.d;if(w>=TOTAL_WEEKS&&d>=7){toast("Sprint complete 👑");return;}d++;if(d>7){d=1;w++;}state.cur={w,d};touch();save();renderAll();toast("→ Week "+w+" · Day "+d);}
+function backDay(){if(!state.cur)return;let w=state.cur.w,d=state.cur.d;if(w<=1&&d<=1)return;d--;if(d<1){d=7;w--;}state.cur={w,d};save();renderAll();}
+function initCursor(){if(state.cur!=null)return;if(state.wOv||state.dOv){state.cur={w:Math.min(TOTAL_WEEKS,Math.max(1,state.wOv||1)),d:Math.min(7,Math.max(1,state.dOv||1))};state.wOv=null;state.dOv=null;}else{state.cur={w:calWeek(),d:calDay()};}}
+function cursorDayComplete(){const w=curWeek(),di=curDay()-1,wk=WEEKS[w-1];if(!wk||!wk.days[di]||!wk.days[di].t.length)return false;return wk.days[di].t.every((_,ti)=>state.done.includes(`w${w}d${di}t${ti}`));}
+function incompleteDaysBefore(){const cw=curWeek(),cdi=curDay()-1,list=[];for(let w=1;w<=cw;w++){const wk=WEEKS[w-1];for(let di=0;di<wk.days.length;di++){if(w===cw&&di>=cdi)break;let dn=0;const tot=wk.days[di].t.length;wk.days[di].t.forEach((_,ti)=>{if(state.done.includes(`w${w}d${di}t${ti}`))dn++;});if(dn<tot)list.push({w,di,dn,tot});}}return list;}
 function xp(){let x=0;state.done.forEach(id=>{const m=id.match(/^w(\d+)d(\d+)t(\d+)$/);if(m){const wk=WEEKS[+m[1]-1];if(wk&&wk.days[+m[2]]&&wk.days[+m[2]].t[+m[3]])x+=PTS[wk.days[+m[2]].t[+m[3]].c]||10;}});
  x+=state.gates.length*50;
  Object.values(state.content).forEach(v=>{if(v===2)x+=20;else if(v===1)x+=5;});
@@ -568,10 +578,14 @@ function buildNav(){$("#nav").innerHTML=NAV.map(n=>`<div class="nav-item" data-v
 function go(v){document.querySelectorAll(".view").forEach(e=>e.classList.remove("active"));$("#view-"+v).classList.add("active");document.querySelectorAll(".nav-item").forEach(e=>e.classList.toggle("active",e.dataset.v===v));$("#main").scrollTop=0;renderAll(v);}
 
 /* ============ TASKS ============ */
-function nextAction(){const cw=curWeek();for(let w=cw;w<=TOTAL_WEEKS;w++){const wk=WEEKS[w-1];for(let di=0;di<wk.days.length;di++)for(let ti=0;ti<wk.days[di].t.length;ti++){const id=`w${w}d${di}t${ti}`;if(!state.done.includes(id))return{w,di,ti,id,task:wk.days[di].t[ti]};}}
- for(let w=1;w<cw;w++){const wk=WEEKS[w-1];for(let di=0;di<wk.days.length;di++)for(let ti=0;ti<wk.days[di].t.length;ti++){const id=`w${w}d${di}t${ti}`;if(!state.done.includes(id))return{w,di,ti,id,task:wk.days[di].t[ti]};}}
+function firstIncompleteBefore(){const cw=curWeek(),cdi=curDay()-1;for(let w=1;w<=cw;w++){const wk=WEEKS[w-1];for(let di=0;di<wk.days.length;di++){if(w===cw&&di>=cdi)break;for(let ti=0;ti<wk.days[di].t.length;ti++){const id=`w${w}d${di}t${ti}`;if(!state.done.includes(id))return{w,di,ti,id,task:wk.days[di].t[ti]};}}}return null;}
+function nextAction(){const cw=curWeek(),cdi=curDay()-1,cwk=WEEKS[cw-1];
+ for(let ti=0;ti<cwk.days[cdi].t.length;ti++){const id=`w${cw}d${cdi}t${ti}`;if(!state.done.includes(id))return{w:cw,di:cdi,ti,id,task:cwk.days[cdi].t[ti]};}
+ const before=firstIncompleteBefore();if(before)return before;
+ for(let w=cw;w<=TOTAL_WEEKS;w++){const wk=WEEKS[w-1];for(let di=0;di<wk.days.length;di++){if(w===cw&&di<=cdi)continue;for(let ti=0;ti<wk.days[di].t.length;ti++){const id=`w${w}d${di}t${ti}`;if(!state.done.includes(id))return{w,di,ti,id,task:wk.days[di].t[ti]};}}}
  return null;}
-function toggleTask(id){const i=state.done.indexOf(id);if(i>-1)state.done.splice(i,1);else{state.done.push(id);touch();}save();renderAll();}
+function toggleTask(id){const i=state.done.indexOf(id);let justDone=false;if(i>-1)state.done.splice(i,1);else{state.done.push(id);touch();justDone=true;}save();renderAll();
+ if(justDone){const m=id.match(/^w(\d+)d(\d+)t(\d+)$/);if(m&&+m[1]===curWeek()&&(+m[2]+1)===curDay()&&cursorDayComplete())toast("Day complete! 🎉 Finish Day → Next is ready.");}}
 function passGate(w){if(state.gates.includes(w))return;state.gates.push(w);touch();save();const ph=phaseOf(w);const isPhaseEnd=ph.we===w;const em=w===TOTAL_WEEKS?"👑":isPhaseEnd?"🏆":"🎉";
  $("#celebrate").innerHTML=`<div class="celebrate-card"><div class="emoji">${em}</div><h2>WEEK ${w} COMPLETE</h2><p>${esc(ph.name)} · ${isPhaseEnd?"PHASE CLEARED":"gate passed"} · +50 XP</p><button class="btn" onclick="closeCeleb()">Continue →</button></div>`;
  $("#celebrate").classList.add("show");confetti();renderAll();}
@@ -586,9 +600,15 @@ function renderDashboard(){const cw=curWeek(),cd=curDay(),ph=phaseOf(cw),wk=WEEK
  const isContentDay=[1,3,5].includes(dow);const isCraftDay=dow===5;const isCamDay=[2,4,6].includes(dow);
  const wkContent=CONTENT[cw]||[];const nextIdea=wkContent.find((_,i)=>(state.content[`w${cw}i${i}`]||0)<2);
  const drill=CRAFT[cw-1];
+ const cursorIndex=(cw-1)*7+cd;const calIndex=Math.min(126,Math.max(1,(calWeek()-1)*7+calDay()));
+ let deltaBadge;
+ if(cursorIndex>calIndex){const n=cursorIndex-calIndex;deltaBadge=`<span class="badge" style="background:rgba(16,185,129,.16);color:var(--green)">🚀 ${n} day${n>1?"s":""} ahead</span>`;}
+ else if(cursorIndex<calIndex){const n=calIndex-cursorIndex;deltaBadge=`<span class="badge" style="background:rgba(245,158,11,.16);color:var(--amber)">⏳ ${n} day${n>1?"s":""} behind</span>`;}
+ else deltaBadge=`<span class="badge" style="background:var(--bg2);border:1px solid var(--border);color:var(--t2)">● on schedule</span>`;
  let html=`<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px">
    <span class="badge" style="background:${ph.color}22;color:${ph.color}">● ${esc(ph.name)}</span>
    <span class="badge" style="background:var(--bg2);border:1px solid var(--border)">Week ${cw} · Day ${cd}</span>
+   ${deltaBadge}
    <span class="badge" style="background:var(--bg2);border:1px solid var(--border)">🔥 ${dispStreak()}-day streak</span></div>`;
  if(na){html+=`<div class="next-card"><div class="lab">Your next action right now</div><div class="big">${esc(na.task.x)}</div>
   <div class="ctx"><span>Week ${na.w}</span>·<span>${esc(WEEKS[na.w-1].days[na.di].l)}</span>·<span class="pill cat-${na.task.c}">${CATN[na.task.c]}</span></div>
@@ -606,9 +626,21 @@ function renderDashboard(){const cw=curWeek(),cd=curDay(),ph=phaseOf(cw),wk=WEEK
  // today panel
  const day=wk.days[Math.min(cd-1,wk.days.length-1)];const di=Math.min(cd-1,wk.days.length-1);
  let dn=0;day.t.forEach((_,ti)=>{if(state.done.includes(`w${cw}d${di}t${ti}`))dn++;});
- html+=`<div class="card" style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="font-size:15px">Today — ${esc(day.l)}</h3><span style="font-size:12px;color:var(--t2)">${dn} of ${day.t.length} done</span></div>
+ const dayComplete=day.t.length>0&&dn===day.t.length;
+ const advBtn=dayComplete?`<button class="btn btn-green btn-sm" onclick="advanceDay()">✓ Finish Day → Next</button>`:`<button class="btn btn-ghost btn-sm" onclick="advanceDay()">Skip → Next Day</button>`;
+ const backBtn=(cw<=1&&cd<=1)?"":`<button class="btn btn-ghost btn-sm" title="Back a day" onclick="backDay()">←</button>`;
+ html+=`<div class="card" style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h3 style="font-size:15px">Today — ${esc(day.l)}</h3><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:12px;color:var(--t2)">${dn} of ${day.t.length} done</span>${backBtn}${advBtn}</div></div>
   <div class="pbar" style="margin-bottom:10px"><i style="width:${day.t.length?Math.round(dn/day.t.length*100):0}%"></i></div>
   ${day.t.map((task,ti)=>taskRow(`w${cw}d${di}t${ti}`,task)).join("")}</div>`;
+ // catch-up panel — incomplete days strictly before the cursor
+ const catchup=incompleteDaysBefore();
+ if(catchup.length){const totalLeft=catchup.reduce((a,c)=>a+(c.tot-c.dn),0);const show=catchup.slice(0,10);
+  html+=`<div class="card" style="margin-bottom:16px;border-color:rgba(245,158,11,.4)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="font-size:15px;color:var(--amber)">⚠ Catch-up — ${totalLeft} task${totalLeft>1?"s":""} left behind</h3><span style="font-size:12px;color:var(--t2)">${catchup.length} day${catchup.length>1?"s":""}</span></div>`;
+  html+=show.map(c=>{const cwk=WEEKS[c.w-1],cday=cwk.days[c.di];
+   return`<div class="day"><div class="day-head" onclick="this.nextElementSibling.classList.toggle('open')"><span class="dn">Week ${c.w} · ${esc(cday.l)}</span><span class="dp">${c.dn} of ${c.tot} done</span></div>
+   <div class="day-body">${cday.t.map((task,ti)=>taskRow(`w${c.w}d${c.di}t${ti}`,task)).join("")}</div></div>`;}).join("");
+  if(catchup.length>10)html+=`<div class="mini-note">Showing the 10 oldest of ${catchup.length} incomplete days.</div>`;
+  html+=`</div>`;}
  // side quests today
  let sq="";
  if(isContentDay&&nextIdea)sq+=`<div class="task"><span>📣</span><div class="txt"><b>Content due today:</b> ${esc(nextIdea[0])} <span style="color:var(--t3)">— Content Engine tab</span></div></div>`;
@@ -708,7 +740,7 @@ function renderMission(){const nki=nextKeyIdx();
 /* ============ WEEKLY ============ */
 let phaseTab=null;
 function setPhase(id){phaseTab=id;renderWeekly();}
-function renderWeekly(){const cw=curWeek();if(phaseTab===null)phaseTab=phaseOf(cw).id;
+function renderWeekly(){const cw=curWeek(),cd=curDay();if(phaseTab===null)phaseTab=phaseOf(cw).id;
  let html=`<div class="page-title">Weekly Plan</div><div class="page-sub">18 weeks · 6 phases · one gate per week. Do not skip gates.</div>
  <div class="phase-tabs">${PHASES.map(p=>`<button class="ptab ${p.id===phaseTab?'active':''}" style="${p.id===phaseTab?`background:${p.color};border-color:${p.color}`:''}" onclick="setPhase(${p.id})">P${p.id} · ${esc(p.name)} <span style="opacity:.7">W${p.ws}–${p.we}</span></button>`).join("")}</div>`;
  WEEKS.filter(w=>{const p=phaseOf(w.n);return p.id===phaseTab;}).forEach(wk=>{
@@ -719,7 +751,8 @@ function renderWeekly(){const cw=curWeek();if(phaseTab===null)phaseTab=phaseOf(c
    <div class="week-body ${open?'open':''}"><div class="obj">${esc(wk.obj)}</div>
    ${wk.hq?`<div class="hardq"><h4>The 5 Hard Questions</h4><ol>${wk.hq.map(q=>`<li>${esc(q)}</li>`).join("")}</ol></div>`:""}
    ${wk.days.map((d,di)=>{let ddn=0;d.t.forEach((_,ti)=>{if(state.done.includes(`w${wk.n}d${di}t${ti}`))ddn++;});
-     return`<div class="day"><div class="day-head" onclick="this.nextElementSibling.classList.toggle('open')"><span class="dn">${esc(d.l)}</span><span class="dp">${ddn}/${d.t.length}</span></div>
+     const backlog=((wk.n<cw)||(wk.n===cw&&di<cd-1))&&ddn<d.t.length;
+     return`<div class="day"><div class="day-head" onclick="this.nextElementSibling.classList.toggle('open')"><span class="dn">${backlog?'<span style="color:var(--amber)">⚠ </span>':''}${esc(d.l)}</span><span class="dp">${ddn}/${d.t.length}</span></div>
      <div class="day-body ${isCur&&di===Math.min(curDay()-1,wk.days.length-1)?'open':''}">${d.t.map((task,ti)=>taskRow(`w${wk.n}d${di}t${ti}`,task)).join("")}</div></div>`;}).join("")}
    <div class="gate-box"><div class="gl">Gate</div><div class="gq">"${esc(wk.gate)}"</div>
     ${passed?`<span class="badge s-2">✓ Passed</span>`:`<button class="btn btn-sm btn-green" onclick="passGate(${wk.n})">✓ Mark Gate Passed</button>`}</div>
@@ -843,18 +876,20 @@ function renderBudget(){const total=BUDGET.reduce((a,b)=>a+b[1],0);const spent=B
 /* ============ SETTINGS ============ */
 function renderSettings(){$("#view-settings").innerHTML=`<div class="page-title">Settings</div><div class="page-sub">Timeline + data management</div>
  <div class="card"><div class="set-field"><label>Sprint start date</label><input type="date" id="setStart" value="${state.startDate}"><div class="hint">Day 1 of Week 1. Everything is computed from this.</div></div>
- <div class="set-field"><label>Week override (1–18)</label><input type="number" id="setW" min="1" max="18" value="${state.wOv||""}" placeholder="auto"></div>
- <div class="set-field"><label>Day override (1–7)</label><input type="number" id="setD" min="1" max="7" value="${state.dOv||""}" placeholder="auto"></div>
- <button class="btn btn-sm" onclick="saveSettings()">Save</button></div>
+ <button class="btn btn-sm" onclick="saveSettings()">Save start date</button>
+ <div class="set-field" style="margin-top:18px"><label>Jump to position</label>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input type="number" id="jumpW" min="1" max="18" value="${curWeek()}" style="max-width:90px"><span style="color:var(--t3)">Week</span><input type="number" id="jumpD" min="1" max="7" value="${curDay()}" style="max-width:90px"><span style="color:var(--t3)">Day</span><button class="btn btn-sm" onclick="jumpTo()">Jump</button></div>
+  <div class="hint">Moves your progress cursor directly. Streaks, content nudges and "days remaining" stay calendar-based.</div></div></div>
  <div class="card" style="margin-top:16px"><h3 style="font-size:15px;margin-bottom:10px">Data</h3>
  <button class="btn btn-sm btn-ghost" onclick="exportData()">⬇ Export JSON</button>
  <div class="field-lab">Import (paste JSON)</div><textarea id="impArea" rows="3"></textarea>
  <button class="btn btn-sm btn-ghost" style="margin-top:8px" onclick="importData()">⬆ Import</button></div>
  <div class="card" style="margin-top:16px;border-color:#3a1620"><h3 style="font-size:14px;color:var(--red);margin-bottom:8px">Danger zone</h3>
  <button class="btn btn-sm btn-red" onclick="resetAll()">🗑 Reset all progress</button></div>`;}
-function saveSettings(){state.startDate=$("#setStart").value||state.startDate;const w=$("#setW").value,d=$("#setD").value;state.wOv=w?+w:null;state.dOv=d?+d:null;save();toast("⚙ Saved");renderAll();}
+function saveSettings(){state.startDate=$("#setStart").value||state.startDate;save();toast("⚙ Saved");renderAll();}
+function jumpTo(){const w=Math.min(18,Math.max(1,+$("#jumpW").value||1)),d=Math.min(7,Math.max(1,+$("#jumpD").value||1));state.cur={w,d};save();toast("⚙ Jumped to Week "+w+" · Day "+d);renderAll();}
 function exportData(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));a.download="sprint-v3-"+todayStr()+".json";a.click();toast("⬇ Exported");}
-function importData(){try{state=Object.assign(defaultState(),JSON.parse($("#impArea").value));save();renderAll();toast("⬆ Imported");}catch(e){toast("Invalid JSON");}}
+function importData(){try{state=Object.assign(defaultState(),JSON.parse($("#impArea").value));initCursor();save();renderAll();toast("⬆ Imported");}catch(e){toast("Invalid JSON");}}
 function resetAll(){if(confirm("Wipe ALL progress? Cannot be undone.")){state=defaultState();save();renderAll();toast("Reset done");}}
 
 /* ============ FOCUS MODE ============ */
