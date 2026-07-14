@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Command Center · 18-Week Sprint</title>
+<style>
+:root{
+  --bg:#07090f; --bg2:#0d1117; --card:#131923; --border:#1c2333;
+  --accent:#7c3aed; --glow:rgba(124,58,237,.15);
+  --cyan:#22d3ee; --green:#10b981; --amber:#f59e0b; --red:#f87171; --orange:#fb923c; --pink:#f472b6;
+  --t1:#f1f5f9; --t2:#94a3b8; --t3:#475569; --fire:#f97316;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--t1);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;overflow:hidden}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font-family:inherit}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:#26304a;border-radius:6px}
+#app{display:flex;height:100vh}
+#sidebar{width:224px;min-width:224px;height:100vh;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:16px 0;overflow-y:auto}
+.brand{padding:0 18px 14px;border-bottom:1px solid var(--border);margin-bottom:10px}
+.brand h1{font-size:15px;font-weight:800}
+.brand p{font-size:10.5px;color:var(--t3);margin-top:3px;text-transform:uppercase;letter-spacing:1px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 18px;font-size:13.5px;font-weight:500;color:var(--t2);cursor:pointer;border-left:3px solid transparent}
+.nav-item:hover{background:var(--card);color:var(--t1)}
+.nav-item.active{background:var(--glow);color:var(--t1);border-left-color:var(--accent)}
+.nav-item .ico{width:20px;text-align:center}
+.sidebar-foot{margin-top:auto;padding:12px 18px 0;border-top:1px solid var(--border);font-size:13px;color:var(--t2);display:flex;align-items:center;gap:8px}
+.sidebar-foot b{color:var(--fire);font-size:15px}
+#main{flex:1;height:100vh;overflow-y:auto;padding:30px 42px 90px}
+.view{display:none;animation:fade .25s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.page-title{font-size:23px;font-weight:800;margin-bottom:4px}
+.page-sub{color:var(--t2);font-size:13.5px;margin-bottom:22px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:700}
+.pill{padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.cat-b{background:rgba(124,58,237,.16);color:#c4b5fd}
+.cat-r{background:rgba(34,211,238,.14);color:#67e8f9}
+.cat-d{background:rgba(245,158,11,.14);color:#fcd34d}
+.cat-w{background:rgba(16,185,129,.14);color:#6ee7b7}
+.btn{background:var(--accent);color:#fff;padding:10px 17px;border-radius:10px;font-weight:700;font-size:13.5px;transition:.15s}
+.btn:hover{filter:brightness(1.12)}
+.btn-ghost{background:var(--bg2);border:1px solid var(--border);color:var(--t1)}
+.btn-green{background:var(--green)}
+.btn-red{background:#3a1620;color:var(--red);border:1px solid #5b2030}
+.btn-sm{padding:6px 12px;font-size:12.5px;border-radius:8px}
+.pbar{height:8px;background:#0a0e16;border-radius:99px;overflow:hidden;border:1px solid var(--border)}
+.pbar>i{display:block;height:100%;border-radius:99px;background:var(--accent);transition:width .5s}
+.task{display:flex;align-items:center;gap:11px;padding:8px 11px;border-radius:9px}
+.task:hover{background:var(--bg2)}
+.cbox{width:21px;height:21px;min-width:21px;border:2px solid var(--t3);border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;cursor:pointer;transition:.15s}
+.cbox.done{background:var(--green);border-color:var(--green);animation:pop .3s ease}
+@keyframes pop{45%{transform:scale(1.3)}}
+.task .txt{flex:1;font-size:13.5px}
+.task.complete .txt{color:var(--t3);text-decoration:line-through}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:16px}
+.stat .v{font-size:26px;font-weight:800;line-height:1}
+.stat .k{font-size:11px;color:var(--t2);margin-top:6px;text-transform:uppercase;letter-spacing:.5px}
+.next-card{background:linear-gradient(135deg,#161d2e,#10131f);border:1px solid #2a2150;border-radius:16px;padding:24px 26px;margin-bottom:20px;box-shadow:0 0 44px var(--glow)}
+.next-card .lab{font-size:10.5px;font-weight:800;letter-spacing:2px;color:var(--accent);text-transform:uppercase}
+.next-card .big{font-size:26px;font-weight:800;margin:10px 0 12px;line-height:1.3;max-width:760px}
+.next-card .ctx{display:flex;align-items:center;gap:9px;color:var(--t2);font-size:12.5px;margin-bottom:16px;flex-wrap:wrap}
+.week-card{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--border);border-radius:13px;margin-bottom:13px;overflow:hidden}
+.week-card.current{box-shadow:0 0 0 1px var(--accent),0 0 26px var(--glow)}
+.week-card.passed{border-left-color:var(--green)}
+.week-head{display:flex;align-items:center;gap:13px;padding:15px 17px;cursor:pointer;user-select:none}
+.week-head .wn{font-size:11px;font-weight:800;color:var(--t3);min-width:50px}
+.week-head .wt{flex:1;font-weight:700;font-size:14.5px}
+.week-head .wp{font-size:11.5px;color:var(--t2)}
+.week-body{padding:0 17px 17px;display:none}
+.week-body.open{display:block}
+.obj{color:var(--t2);font-size:13px;margin:2px 0 14px;padding:10px 13px;background:var(--bg2);border-radius:9px;border-left:3px solid var(--accent)}
+.day{border:1px solid var(--border);border-radius:10px;margin-bottom:8px;overflow:hidden}
+.day-head{display:flex;align-items:center;gap:10px;padding:10px 13px;cursor:pointer;background:var(--bg2)}
+.day-head .dn{font-weight:700;font-size:13px;flex:1}
+.day-head .dp{font-size:10.5px;color:var(--t3)}
+.day-body{padding:5px 7px;display:none}
+.day-body.open{display:block}
+.gate-box{margin-top:13px;padding:15px;border-radius:11px;background:linear-gradient(135deg,#1a1326,#12101c);border:1px solid #2c2150}
+.gate-box .gl{font-size:10.5px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--amber);margin-bottom:7px}
+.gate-box .gq{font-size:13.5px;font-style:italic;margin-bottom:10px}
+.hardq{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:13px 16px;margin:6px 0 14px}
+.hardq h4{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--cyan);margin-bottom:8px}
+.hardq ol{margin-left:18px;color:var(--t2);font-size:13px}
+.hardq li{margin:4px 0}
+.phase-tabs{display:flex;gap:9px;margin-bottom:20px;flex-wrap:wrap}
+.ptab{padding:8px 14px;border-radius:10px;font-weight:700;font-size:12.5px;background:var(--card);border:1px solid var(--border);color:var(--t2)}
+.ptab.active{color:#07090f}
+.cw-head{font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--t3);margin:16px 0 9px}
+.idea{border:1px solid var(--border);border-radius:11px;padding:13px 15px;margin-bottom:9px;background:var(--card);display:flex;gap:12px;align-items:flex-start}
+.idea .it{flex:1}
+.idea .it b{font-size:13.5px;display:block}
+.idea .it p{font-size:12.5px;color:var(--t2);margin-top:3px}
+.idea .due{font-size:10px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-top:6px}
+.cstat-btn{padding:5px 11px;border-radius:8px;font-size:11.5px;font-weight:700;border:1px solid var(--border);background:var(--bg2);color:var(--t2);white-space:nowrap}
+.cstat-btn.s1{background:rgba(245,158,11,.16);color:#fcd34d;border-color:rgba(245,158,11,.3)}
+.cstat-btn.s2{background:rgba(16,185,129,.16);color:#6ee7b7;border-color:rgba(16,185,129,.3)}
+.cam-card{background:linear-gradient(135deg,#161d2e,#10131f);border:1px solid #2a2150;border-radius:14px;padding:20px;margin-bottom:18px}
+.cam-card .cp{font-size:17px;font-weight:700;margin:10px 0 14px;min-height:48px}
+.spine-row{display:flex;align-items:center;gap:12px;border:1px solid var(--border);border-radius:11px;padding:12px 14px;margin-bottom:8px;background:var(--card)}
+.spine-row .sn{flex:1}
+.spine-row .sn b{font-size:13.5px;display:block}
+.spine-row .sn p{font-size:12px;color:var(--t2);margin-top:2px}
+.lvl{display:flex;gap:5px}
+.lvl button{padding:5px 9px;border-radius:7px;font-size:10.5px;font-weight:700;border:1px solid var(--border);background:var(--bg2);color:var(--t3)}
+.lvl button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.lvl button.on.l2{background:var(--cyan);color:#06222a;border-color:var(--cyan)}
+.lvl button.on.l3{background:var(--green);color:#052018;border-color:var(--green)}
+.proj-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.proj-card h3{font-size:15px;font-weight:700}
+.proj-card .wr{font-size:11.5px;color:var(--t3);font-weight:700}
+.proj-card .stack{font-size:11px;color:var(--cyan);margin-top:3px;font-weight:600}
+.status-badge{cursor:pointer}
+.s-0{background:#2a2f3d;color:var(--t2)}
+.s-1{background:rgba(245,158,11,.18);color:#fcd34d}
+.s-2{background:rgba(16,185,129,.18);color:#6ee7b7}
+textarea,.inp{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:9px;color:var(--t1);padding:9px 11px;font-size:13px;resize:vertical;margin-top:8px}
+textarea:focus,.inp:focus,input:focus{outline:none;border-color:var(--accent)}
+.field-lab{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--t3);margin-top:12px}
+.entry{border:1px solid var(--border);border-radius:11px;padding:13px 15px;margin-bottom:10px;background:var(--card)}
+.entry .et{font-size:11.5px;color:var(--t3)}
+.entry .ec{margin-top:6px;white-space:pre-wrap;font-size:13.5px;line-height:1.6}
+.budget-bar{height:30px;border-radius:11px;background:#0a0e16;border:1px solid var(--border);overflow:hidden;margin:10px 0 6px}
+.budget-bar>i{display:block;height:100%;transition:width .5s}
+table.tbl{width:100%;border-collapse:collapse;margin-top:12px}
+.tbl th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--t3);padding:8px 11px;border-bottom:1px solid var(--border)}
+.tbl td{padding:10px 11px;border-bottom:1px solid var(--border);font-size:13.5px}
+.st-P{background:rgba(245,158,11,.16);color:#fcd34d}
+.st-D{background:rgba(16,185,129,.16);color:#6ee7b7}
+.st-S{background:rgba(34,211,238,.16);color:#67e8f9}
+.reality{padding:15px 17px;border-radius:11px;background:linear-gradient(135deg,#1a1326,#10131f);border:1px solid #2c2150;color:#ddd6fe;font-size:13.5px;line-height:1.6;margin-bottom:20px}
+.rate-ladder{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.rate-step{flex:1;min-width:110px;text-align:center;padding:14px 8px;border:1px solid var(--border);border-radius:12px;cursor:pointer;background:var(--bg2)}
+.rate-step.reached{background:rgba(16,185,129,.12);border-color:var(--green)}
+.rate-step .rr{font-size:18px;font-weight:800}
+.rate-step.reached .rr{color:var(--green)}
+.rate-step .rs{font-size:10.5px;color:var(--t3);margin-top:4px}
+#focus{position:fixed;inset:0;background:#000;z-index:1000;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px}
+#focus.show{display:flex;animation:fade .3s}
+.focus-top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:18px 26px;color:var(--t3);font-size:12px;font-weight:800;letter-spacing:3px}
+.focus-x{font-size:24px;width:42px;height:42px;border-radius:10px;color:var(--t3)}
+.focus-x:hover{background:#111;color:#fff}
+.focus-task{font-size:32px;font-weight:800;max-width:680px;line-height:1.3;margin-bottom:32px}
+.focus-timer{font-size:74px;font-weight:800;margin-bottom:26px}
+.focus-timer.warn{color:var(--amber)}
+.focus-timer.danger{color:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.45}}
+.focus-btns{display:flex;gap:13px;flex-wrap:wrap;justify-content:center}
+#celebrate{position:fixed;inset:0;background:rgba(3,5,10,.92);z-index:1100;display:none;align-items:center;justify-content:center}
+#celebrate.show{display:flex;animation:fade .3s}
+.celebrate-card{text-align:center;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:44px 52px}
+.celebrate-card .emoji{font-size:72px}
+.celebrate-card h2{font-size:30px;font-weight:900;margin:12px 0 6px}
+.celebrate-card p{color:var(--t2);margin-bottom:20px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:1101;overflow:hidden}
+.conf{position:absolute;width:10px;height:10px;top:-20px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--card);border:1px solid var(--accent);padding:12px 20px;border-radius:12px;font-weight:600;opacity:0;transition:.3s;z-index:1200}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.set-field{margin-bottom:18px;max-width:420px}
+.set-field label{display:block;font-size:12.5px;font-weight:600;margin-bottom:6px}
+.set-field input{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:9px;color:var(--t1);padding:9px 11px;font-size:13.5px}
+.set-field .hint{font-size:11.5px;color:var(--t3);margin-top:4px}
+.mini-note{font-size:12px;color:var(--t3);margin-top:8px}
+.kd-strip{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.kd{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:10px 14px;min-width:128px;flex:1}
+.kd .kdd{font-size:12px;font-weight:800;color:var(--cyan)}
+.kd .kdw{font-size:11.5px;color:var(--t2);margin-top:3px}
+.kd.next{border-color:var(--accent);box-shadow:0 0 18px var(--glow)}
+.kd.next .kdd{color:#c4b5fd}
+.kd.past{opacity:.4}
+.due-tag{background:var(--bg2);color:var(--t3);border:1px solid var(--border);white-space:nowrap}
+.trip-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:1100px){.stats{grid-template-columns:repeat(2,1fr)}.proj-grid{grid-template-columns:1fr}.trip-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand"><h1>⚡ COMMAND CENTER</h1><p>18-Week v3 Sprint</p></div>
+    <nav id="nav"></nav>
+    <div class="sidebar-foot"><span>🔥</span><b id="sideStreak">0</b><span>day streak</span></div>
+  </aside>
+  <main id="main">
+    <section class="view active" id="view-dashboard"></section>
+    <section class="view" id="view-mission"></section>
+    <section class="view" id="view-weekly"></section>
+    <section class="view" id="view-content"></section>
+    <section class="view" id="view-craft"></section>
+    <section class="view" id="view-spine"></section>
+    <section class="view" id="view-projects"></section>
+    <section class="view" id="view-diary"></section>
+    <section class="view" id="view-market"></section>
+    <section class="view" id="view-budget"></section>
+    <section class="view" id="view-settings"></section>
+  </main>
+</div>
+<div id="focus"></div>
+<div id="celebrate"></div>
+<div id="confetti"></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+/* ============ CONFIG ============ */
+const PTS={b:15,r:10,d:10,w:12};
+const CATN={b:"build",r:"research",d:"docs",w:"review"};
+const TOTAL_WEEKS=18;
+const PHASES=[
+ {id:1,name:"Foundation Surgery",ws:1,we:2,color:"#fb923c"},
+ {id:2,name:"Contracts Intelligence",ws:3,we:8,color:"#a78bfa"},
+ {id:3,name:"Regulatory Intelligence",ws:9,we:12,color:"#22d3ee"},
+ {id:4,name:"Maritime Streaming",ws:13,we:14,color:"#f472b6"},
+ {id:5,name:"TypeScript & Hardening",ws:15,we:16,color:"#f59e0b"},
+ {id:6,name:"Market Conversion",ws:17,we:18,color:"#34d399"}
+];
+const phaseOf=w=>PHASES.find(p=>w>=p.ws&&w<=p.we)||PHASES[5];
+function t(x,c){return{x,c}}
+const WEEKS=[
+ {n:1,title:"How You Work Changes Now",obj:"Environment live, Upwork rate raised, first scraped dataset (Find a Tender) through dbt. No NYC taxi — ever.",gate:"Can you explain your data model aloud, no code — and is your Upwork rate $85?",days:[
+  {l:"Day 1 — Setup Day",t:[t("Activate Fabric 60-day trial","b"),t("Azure Databricks workspace + billing alerts","b"),t("Install dbt, LangGraph, PydanticAI, Node+pnpm+TS","b")]},
+  {l:"Day 2 — Money + Contract",t:[t("Raise Upwork rate to $85/hr NOW","b"),t("Write + pin Anti-Tutorial Contract","d"),t("Create GitHub repos, diary entry #1","d")]},
+  {l:"Day 3 — First Extraction",t:[t("Pull Find a Tender API sample","b"),t("Pull Companies House API sample","b"),t("Explore raw JSON with jq in shell","r")]},
+  {l:"Day 4 — dbt Staging",t:[t("Load raw into DuckDB","b"),t("Build dbt staging models","b"),t("8+ tests passing, zero failures","w")]},
+  {l:"Day 5 — dbt Marts",t:[t("Build tender mart model","b"),t("dbt docs + lineage screenshot","d"),t("Add schema-drift test","b")]},
+  {l:"Day 6 — Portfolio + TS",t:[t("README with data model diagram","d"),t("Verify clean-clone run","w"),t("TS handbook: types + interfaces (45 min)","r")]},
+  {l:"Day 7 — Gate Day",t:[t("Explain model aloud to imaginary client","w"),t("Publish content post #1","b"),t("✅ GATE: explanation + $85 rate done","w")]}]},
+ {n:2,title:"Orchestration + Operational Discipline",obj:"Airflow DAG with alerting, CI on every PR, data contract, bronze in OneLake. Break things on purpose.",gate:"Can a stranger run your repo from clean clone in under 30 minutes?",days:[
+  {l:"Day 1 — Airflow DAG",t:[t("Airflow 3 DAG for tender ingestion","b"),t("Retries=3 + failure alert callback","b")]},
+  {l:"Day 2 — Break It",t:[t("Corrupt source deliberately","b"),t("Verify alert fires + screenshot","w"),t("Write failure recovery runbook","d")]},
+  {l:"Day 3 — CI/CD",t:[t("GitHub Actions: dbt test on PR","b"),t("Open test PR, verify CI blocks","w")]},
+  {l:"Day 4 — Contracts + Idempotency",t:[t("Write data contract for mart","d"),t("Run pipeline twice — counts unchanged","w")]},
+  {l:"Day 5 — Fabric Bronze",t:[t("Load bronze to OneLake lakehouse","b"),t("ADR: medallion plan for P1","d")]},
+  {l:"Day 6 — Craft + TS",t:[t("Craft drill: jq/awk/sed on API dump","b"),t("TS: review AI-generated code line-by-line","r"),t("Diary entry","d")]},
+  {l:"Day 7 — Gate Day",t:[t("Write stranger-proof setup instructions","d"),t("Fresh clone run, time it","w"),t("✅ GATE: sub-30-min clean run verified","w")]}]},
+ {n:3,title:"P1 · Multi-Source Bronze",obj:"Architecture before code. TED + SAM.gov ingested, deduplicated, idempotent.",gate:"Run the full ingest twice — are counts identical? Prove it.",days:[
+  {l:"Day 1 — Design Only (NO CODE)",t:[t("Draw full P1 architecture diagram","d"),t("Annotate 3 failure points","d")]},
+  {l:"Day 2 — TED API",t:[t("TED auth + first pull","b"),t("Handle pagination + rate limits","b")]},
+  {l:"Day 3 — SAM.gov",t:[t("SAM.gov awards ingestion","b"),t("Document both raw schemas","d")]},
+  {l:"Day 4 — Bronze Discipline",t:[t("Partitioned, immutable bronze tables","b"),t("Dedup logic on tender ID","b")]},
+  {l:"Day 5 — Idempotency",t:[t("Run-twice test, counts unchanged","w"),t("ADR: dedup + idempotency strategy","d")]},
+  {l:"Day 6 — Silver",t:[t("Databricks silver normalization","b"),t("dbt tests on silver","b")]},
+  {l:"Day 7 — Gate Day",t:[t("Full double-run with screenshot","w"),t("✅ GATE: idempotency proven","w")]}]},
+ {n:4,title:"P1 · Entity Resolution v1",obj:"The unfakeable skill. Deterministic + fuzzy vendor matching, measured against 200 hand-labeled pairs.",gate:"What are your matcher's precision AND recall? Exact numbers.",days:[
+  {l:"Day 1 — Study + Design",t:[t("Learn blocking keys + ER patterns","r"),t("Design matching pipeline on paper","d")]},
+  {l:"Day 2 — Normalize",t:[t("Vendor name normalization rules","b"),t("Implement blocking keys","b")]},
+  {l:"Day 3 — Matcher",t:[t("Deterministic + fuzzy matcher (rapidfuzz)","b")]},
+  {l:"Day 4 — Label Truth",t:[t("Hand-label 100 vendor pairs","b"),t("Hand-label 100 more","b")]},
+  {l:"Day 5 — Measure",t:[t("Precision + recall on labeled set","w"),t("Error analysis: top 10 failures","d")]},
+  {l:"Day 6 — Tune",t:[t("Tune matcher, re-measure","b"),t("ADR: matching approach + trade-offs","d")]},
+  {l:"Day 7 — Gate Day",t:[t("Final metrics documented in README","w"),t("✅ GATE: precision/recall recorded","w")]}]},
+ {n:5,title:"P1 · ER v2 + Ownership Graph",obj:"LLM-adjudicated matching, Companies House ownership edges, OpenSanctions screening. The moat week.",gate:"Show a real vendor's ownership report — 2+ hops + sanctions check.",days:[
+  {l:"Day 1 — LLM Adjudicator",t:[t("LLM adjudicator w/ confidence output","b"),t("Route low-confidence to human queue","b")]},
+  {l:"Day 2 — Compare",t:[t("v1 vs v2 precision/recall compared","w"),t("Cost per 1,000 adjudications recorded","w")]},
+  {l:"Day 3 — Companies House",t:[t("Ingest officers + PSC data","b")]},
+  {l:"Day 4 — Graph",t:[t("Build vendor↔officer↔parent edges","b"),t("Query: traverse 2+ ownership hops","b")]},
+  {l:"Day 5 — Sanctions",t:[t("OpenSanctions bulk load + screening join","b"),t("Flagged-vendor report generated","w")]},
+  {l:"Day 6 — Distill Experiment",t:[t("Small model vs LLM adjudicator: cost/quality","b"),t("ADR: adjudication design","d")]},
+  {l:"Day 7 — Gate Day",t:[t("Ownership report demo on real vendor","w"),t("✅ GATE: graph + sanctions working","w")]}]},
+ {n:6,title:"P1 · Gold + Hybrid Retrieval",obj:"Buyer/vendor gold marts. Hybrid BM25+vector retrieval with reranker — all measured, never vibes.",gate:"What is recall@5 before and after the reranker?",days:[
+  {l:"Day 1 — Gold Marts",t:[t("Buyer profiles + vendor win-rate marts","b"),t("10 gold-layer dbt tests","b")]},
+  {l:"Day 2 — Vector Index",t:[t("Embed tender descriptions, build index","b"),t("ADR: vector store choice","d")]},
+  {l:"Day 3 — Hybrid",t:[t("BM25 + score fusion (RRF)","b"),t("Pure vs hybrid on 5 queries","w")]},
+  {l:"Day 4 — Eval Set",t:[t("20 query/expected-tender pairs","b"),t("Measure recall@5, record it","w")]},
+  {l:"Day 5 — Reranker",t:[t("Add cross-encoder reranker","b"),t("Measure the lift","w")]},
+  {l:"Day 6 — GraphRAG",t:[t("Graph-aware retrieval vs plain RAG","b"),t("Document retrieval architecture","d")]},
+  {l:"Day 7 — Gate Day",t:[t("Final recall@5 before/after in README","w"),t("✅ GATE: retrieval measured","w")]}]},
+ {n:7,title:"P1 · Bid & Risk Agent",obj:"LangGraph agent with structured briefs, HITL gate, LangSmith traces, and a prompt-injection red-team.",gate:"Answer all 5 Hard Questions aloud — no code, no notes.",hq:["What business problem does this solve, and who pays?","How does data flow from source to agent output?","How do you know outputs are trustworthy?","What fails first under load/bad data — and recovery?","What would you charge for this, and why?"],days:[
+  {l:"Day 1 — Design on Paper",t:[t("Draw agent graph: nodes + edges","d"),t("Define tool schemas + HITL point","d")]},
+  {l:"Day 2 — Tools",t:[t("Implement search / score / ownership tools","b")]},
+  {l:"Day 3 — Structured Output",t:[t("PydanticAI BidBrief schema","b"),t("Test retry-on-invalid","w")]},
+  {l:"Day 4 — HITL",t:[t("Checkpoint: pause for approval","b"),t("Test approve AND reject paths","w")]},
+  {l:"Day 5 — Observability",t:[t("LangSmith: 20 traced runs","b"),t("Record cost + latency per run","w")]},
+  {l:"Day 6 — Harden",t:[t("Prompt A/B through eval harness","b"),t("Red-team: inject hostile scraped text","w")]},
+  {l:"Day 7 — Gate Day",t:[t("5 Hard Questions out loud","w"),t("✅ GATE: all 5 passed","w")]}]},
+ {n:8,title:"P1 · MCP Server + Eval CI",obj:"Python MCP server deployed, Claude Desktop demo, regression gate in CI, Loom recorded. Flagship ships.",gate:"Can Claude Desktop call your MCP server for real data right now?",days:[
+  {l:"Day 1 — MCP Design",t:[t("Spec 3 tools with full schemas","d"),t("Scaffold Python MCP server","b")]},
+  {l:"Day 2 — Tools 1–2",t:[t("search_tenders + vendor_ownership_report","b")]},
+  {l:"Day 3 — Tool 3",t:[t("get_bid_brief wired to agent","b"),t("MCP Inspector tests pass","w")]},
+  {l:"Day 4 — Deploy",t:[t("VPS deploy + API key auth","b"),t("Claude Desktop connected — screenshot","w")]},
+  {l:"Day 5 — Regression Gate",t:[t("Eval runner in GitHub Actions","b"),t("CI fails on degraded recall — verify","w")]},
+  {l:"Day 6 — Ship It",t:[t("Loom walkthrough of P1","d"),t("README + ADR polish","d")]},
+  {l:"Day 7 — Gate Day",t:[t("Live MCP demo end-to-end","w"),t("✅ GATE: Claude Desktop demo captured","w")]}]},
+ {n:9,title:"P2 · Sources + Version Store",obj:"Regulatory corpus: 3 APIs + 1 defiant no-API scrape. Every document revision kept forever.",gate:"Show the stored version history of a regulation that actually changed.",days:[
+  {l:"Day 1 — Design Only (NO CODE)",t:[t("P2 architecture + versioning model","d"),t("Reuse map: what carries over from P1","d")]},
+  {l:"Day 2 — Federal Register",t:[t("Federal Register API ingestion","b")]},
+  {l:"Day 3 — EU + UK",t:[t("EUR-Lex ingestion","b"),t("legislation.gov.uk ingestion","b")]},
+  {l:"Day 4 — The Hard Scrape",t:[t("Scrape a no-API regulator (FCA/gazette)","b")]},
+  {l:"Day 5 — Version Store",t:[t("Content-hash version store, keep all revisions","b")]},
+  {l:"Day 6 — Prove It",t:[t("Capture a real changed regulation, 2 versions","w"),t("ADR: versioning design","d")]},
+  {l:"Day 7 — Gate Day",t:[t("Demo version history for changed reg","w"),t("✅ GATE: versioning proven","w")]}]},
+ {n:10,title:"P2 · Semantic Diff Engine",obj:"CDC for unstructured documents: meaningful change vs cosmetic edit, classified and measured.",gate:"20 hand-labeled test diffs — what is your classifier's accuracy?",days:[
+  {l:"Day 1 — Taxonomy",t:[t("Define meaningful-vs-cosmetic taxonomy","d")]},
+  {l:"Day 2 — Diffing",t:[t("Text diff + section alignment","b")]},
+  {l:"Day 3 — Classifier",t:[t("LLM diff-significance classifier, structured output","b")]},
+  {l:"Day 4 — Truth Set",t:[t("Hand-label 20 test diffs","b")]},
+  {l:"Day 5 — Measure",t:[t("Accuracy on test diffs, tune","w")]},
+  {l:"Day 6 — Route Cheap",t:[t("Cheap-model triage routing; $/1,000 docs","b"),t("ADR: diff engine design","d")]},
+  {l:"Day 7 — Gate Day",t:[t("Accuracy recorded in README","w"),t("✅ GATE: diff classifier measured","w")]}]},
+ {n:11,title:"P2 · Cited RAG + Impact Briefs",obj:"Every claim links to exact passage, document, and version. Citation accuracy is a measured metric.",gate:"Citation accuracy ≥95% on your 30-question eval — show the number.",days:[
+  {l:"Day 1 — Index",t:[t("Chunk + index versioned corpus","b")]},
+  {l:"Day 2 — Citations",t:[t("Citation format: passage+doc+version","b")]},
+  {l:"Day 3 — Impact Agent",t:[t("ImpactBrief schema + analyst agent","b")]},
+  {l:"Day 4 — Eval Set",t:[t("30-question citation-accuracy eval set","b")]},
+  {l:"Day 5 — Measure",t:[t("Run eval, fix citation failures","w")]},
+  {l:"Day 6 — Multi-Agent",t:[t("Source monitors → analyst supervisor pattern","b"),t("Write: when multi-agent is WRONG","d")]},
+  {l:"Day 7 — Gate Day",t:[t("Citation accuracy documented","w"),t("✅ GATE: ≥95% or fix plan written","w")]}]},
+ {n:12,title:"P2 · Deploy, Guardrails, Alerts",obj:"Azure OpenAI deployment with guardrails, full audit trail, subscription profiles, HITL alerts. P2 ships.",gate:"Does every single agent decision have an audit trail entry?",days:[
+  {l:"Day 1 — Deploy",t:[t("Agent layer on Azure OpenAI","b")]},
+  {l:"Day 2 — Guardrails",t:[t("Off-domain guardrail + trigger screenshot","b")]},
+  {l:"Day 3 — Audit",t:[t("Audit trail on every decision","b")]},
+  {l:"Day 4 — Subscriptions",t:[t("Company profiles + HITL alert gate","b")]},
+  {l:"Day 5 — End to End",t:[t("Change → diff → brief → approve → alert","w")]},
+  {l:"Day 6 — Ship It",t:[t("Loom + README + deployment ADR","d")]},
+  {l:"Day 7 — Gate Day",t:[t("Pull 5 runs, verify 5 audit entries","w"),t("✅ GATE: audit trail complete","w")]}]},
+ {n:13,title:"P3 · Live AIS Streaming",obj:"Real ship positions from a free websocket firehose into Spark Structured Streaming. Watermarks or it doesn't count.",gate:"Does your late-data test pass — and can you explain watermarking to a PM?",days:[
+  {l:"Day 1 — Firehose",t:[t("aisstream.io websocket ingester","b"),t("1-hour capture verified","w")]},
+  {l:"Day 2 — Event Hubs",t:[t("Producer → Event Hubs","b"),t("24h run in tmux on VPS","b")]},
+  {l:"Day 3 — Spark Bronze",t:[t("Structured Streaming micro-batches","b")]},
+  {l:"Day 4 — Watermarks",t:[t("Watermarking + deliberate late-data test","w")]},
+  {l:"Day 5 — Geospatial",t:[t("H3 hex bucketing in silver","b")]},
+  {l:"Day 6 — Explain",t:[t("Plain-English watermark explanation","d")]},
+  {l:"Day 7 — Gate Day",t:[t("Late-data test demo","w"),t("✅ GATE: watermarking proven + explained","w")]}]},
+ {n:14,title:"P3 · Congestion Index + Incident Agent",obj:"Port congestion gold metrics, anomaly detection, AI incident reports, live dashboard. Hard 2-week scope cap.",gate:"Full live demo: ship pings → anomaly → agent report → alert. Scope respected?",days:[
+  {l:"Day 1 — Gold Metrics",t:[t("Congestion index vs 7-day baseline","b")]},
+  {l:"Day 2 — Anomaly",t:[t("2-SD anomaly rule + simulated surge","b")]},
+  {l:"Day 3 — Incident Agent",t:[t("IncidentReport agent w/ hypothesis","b")]},
+  {l:"Day 4 — Alerts",t:[t("Alert channel end-to-end test","w")]},
+  {l:"Day 5 — Dashboard",t:[t("Live congestion dashboard","b")]},
+  {l:"Day 6 — Ship It",t:[t("Demo clip + README + 2 ADRs","d")]},
+  {l:"Day 7 — Gate Day",t:[t("Full live demo run","w"),t("✅ GATE: end-to-end live, scope held","w")]}]},
+ {n:15,title:"TS Deep 1 · MCP Server Port",obj:"Same tools, second language. Port the P1 MCP server to TypeScript — perfect learning transfer.",gate:"Claude Desktop uses your TS server — and you can explain every line.",days:[
+  {l:"Day 1 — Toolchain",t:[t("pnpm + strict tsconfig + vitest, no template","b")]},
+  {l:"Day 2 — Port 1–2",t:[t("Tools 1–2 on TS MCP SDK","b")]},
+  {l:"Day 3 — Port 3 + Tests",t:[t("Tool 3 + vitest coverage","b")]},
+  {l:"Day 4 — Deploy",t:[t("Auth + deploy TS server","b")]},
+  {l:"Day 5 — Prove",t:[t("Claude Desktop on TS server — screenshot","w")]},
+  {l:"Day 6 — Reflect",t:[t("Write '10 TS idioms I learned'","d")]},
+  {l:"Day 7 — Gate Day",t:[t("Line-by-line explain-aloud pass","w"),t("✅ GATE: TS server live + understood","w")]}]},
+ {n:16,title:"TS Deep 2 · Graph Explorer UI",obj:"Your platform gets a face: Next.js vendor-graph explorer on Vercel. Demo link forever.",gate:"Live URL: search tenders, view ownership graph, trigger an agent brief.",days:[
+  {l:"Day 1 — Scaffold",t:[t("Next.js scaffold + page plan","b"),t("Timebox styling — 1 day max","d")]},
+  {l:"Day 2 — Search",t:[t("Tender search UI on your API","b")]},
+  {l:"Day 3 — Graph View",t:[t("Ownership graph visualization","b")]},
+  {l:"Day 4 — Agent Hook",t:[t("Trigger bid brief from the UI","b")]},
+  {l:"Day 5 — Deploy",t:[t("Vercel deploy — live URL","w")]},
+  {l:"Day 6 — Record",t:[t("Demo video of the full flow","d")]},
+  {l:"Day 7 — Gate Day",t:[t("Live URL demo run","w"),t("✅ GATE: UI live with agent trigger","w")]}]},
+ {n:17,title:"Market Launch",obj:"Stop building, start converting. Gigs live, Looms attached, outreach sent, portfolio polished.",gate:"3 gigs live with videos + 10 outreach messages sent?",days:[
+  {l:"Day 1 — Repo Polish",t:[t("READMEs P1–P3 + clean-clone check","w")]},
+  {l:"Day 2 — Looms",t:[t("Loom walkthrough per project","d")]},
+  {l:"Day 3 — Gigs",t:[t("3 Fiverr gigs live with pricing tiers","b")]},
+  {l:"Day 4 — Profiles",t:[t("GitHub profile README + portfolio page","d")]},
+  {l:"Day 5 — Outreach",t:[t("10 problem-first outreach messages","b")]},
+  {l:"Day 6 — Recap",t:[t("Publish 18-week recap thread","b")]},
+  {l:"Day 7 — Gate Day",t:[t("Audit: gigs, videos, outreach all live","w"),t("✅ GATE: launch complete","w")]}]},
+ {n:18,title:"Certification + Rate Raise",obj:"DP-750 sat or scheduled, DP-600 booked, prices up, retro written. The sprint ends with receipts.",gate:"Cert done/scheduled — and is your rate higher than Week 1?",days:[
+  {l:"Day 1 — Study",t:[t("Workspaces + Delta Lake + flashcards","r")]},
+  {l:"Day 2 — Study",t:[t("PySpark + Unity Catalog","r")]},
+  {l:"Day 3 — Study",t:[t("Pipelines, monitoring, security","r")]},
+  {l:"Day 4 — Practice",t:[t("Practice exam, drill weak areas","w")]},
+  {l:"Day 5 — Exam",t:[t("Sit DP-750 (or schedule)","b"),t("Book DP-600 for +3–4 weeks","b")]},
+  {l:"Day 6 — Cash In",t:[t("Badges on LinkedIn + Upwork","b"),t("Raise gig prices 30%","b")]},
+  {l:"Day 7 — Gate Day",t:[t("Write the 18-week retrospective","d"),t("✅ GATE: certified + rate raised","w")]}]}
+];
+/* Content Engine — 3 posts/week (Mon/Wed/Fri), always from that week's build */
+const CONTENT={
+ 1:[["Starting an 18-week rebuild in public","From automation dev to AI data systems architect. Post the plan + why building in public."],
+    ["Why NYC taxi data kills portfolios","Every dataset I ship will be one I extracted myself. Explain the 'syllabus follower' signal."],
+    ["I raised my rate from $25 to $85 today","The pricing psychology I ignored for years despite 888 five-star reviews."]],
+ 2:[["I broke my own pipeline on purpose","If your alert doesn't fire at 2am, you don't have a pipeline — you have a script."],
+    ["The 5 dbt tests I always write first","Cheapest insurance in data engineering. Show the actual test code."],
+    ["Idempotency: run it twice, nothing changes","The most underrated property of a serious pipeline. Coffee machine analogy."]],
+ 3:[["3 government tender APIs, 3 flavors of pain","Field notes from ingesting TED + SAM.gov: pagination, rate limits, schema chaos."],
+    ["Bronze layers stay raw. Fight me.","Why I never clean at ingestion. The trade-off in one diagram."],
+    ["Architecture before code","I drew the whole system and found 3 failure points before writing a line."]],
+ 4:[["'ACME Ltd' vs 'Acme Limited' vs 'ACME LTD.'","Welcome to entity resolution hell — the problem every tutorial skips."],
+    ["I hand-labeled 200 vendor pairs","Boring work, senior signal: my matcher now has a real precision score."],
+    ["Fuzzy matching is where tutorials end","And where real data engineering starts. Show a genuinely hard match."]],
+ 5:[["I linked government contractors to their real owners","Companies House PSC data is free and wild. Show one anonymized ownership chain."],
+    ["LLM as adjudicator, not oracle","Confidence-scored entity matching with a human queue. Architecture inside."],
+    ["I screened 5,000 vendors against OpenSanctions","The pipeline, the matches, and what surprised me."]],
+ 6:[["Hybrid beat pure vector by X points","On MY eval set, on MY data. Measure, don't vibe. Numbers inside."],
+    ["I built the eval set BEFORE the retrieval system","Eval-first development for RAG. Here's the 20-query truth set."],
+    ["A reranker bought me X% recall","Cross-encoder on top of hybrid retrieval — measured lift, real cost."]],
+ 7:[["My agent asks a human before acting","HITL is a feature, not a weakness. Show the approval gate running."],
+    ["Structured outputs or it didn't happen","Why my agent literally cannot return free text. Schema + retry pattern."],
+    ["I fed my own agent hostile text","Prompt-injection red-teaming an agent that reads scraped web data."]],
+ 8:[["Claude can now search live government tenders","I shipped an MCP server. Demo screenshot + architecture."],
+    ["MCP is the USB port of AI","What building a production MCP server actually involves."],
+    ["My CI fails if agent recall drops below 0.7","Regression gates for AI systems. GitHub Actions config inside."]],
+ 9:[["Regulations change quietly. I'm catching it.","Announcing the regulatory change intelligence build. The problem, the stakes."],
+    ["Scraping a regulator with no API","The extraction patterns that survive hostile HTML."],
+    ["Versioning documents like code","Git-thinking applied to laws. Content hashes, immutable history."]],
+ 10:[["Semantic diffing: typo fix vs new obligation","Teaching a pipeline to tell the difference. 20 labeled diffs, one accuracy score."],
+    ["CDC for unstructured documents","Nobody talks about change-data-capture for text. Here's my design."],
+    ["Cheap model triage, expensive model reasoning","My routing setup and the $/1,000 documents it saves."]],
+ 11:[["An agent citing the wrong clause is worse than no agent","Why I measure citation accuracy as a first-class metric."],
+    ["Every claim links to passage + document + version","Compliance-grade RAG architecture, drawn out."],
+    ["95% citation accuracy — here's the eval","30 questions, hand-verified answers, the failures that taught me most."]],
+ 12:[["Guardrails vs system prompts","One is a hope, the other is a control. Screenshot of a guardrail firing."],
+    ["Every agent decision leaves an audit trail","What compliance-grade AI actually requires."],
+    ["Deploying agents on Azure OpenAI","What changes vs calling the raw API. Enterprise patterns."]],
+ 13:[["I'm streaming live positions of every ship on Earth","Free AIS firehose + Spark. Map screenshot mandatory."],
+    ["Watermarking: surviving late data without eating RAM","The streaming concept everyone gets wrong, explained plainly."],
+    ["First 48 hours with Event Hubs + Structured Streaming","Honest field notes, including what broke."]],
+ 14:[["A live port congestion index from raw ship pings","Full architecture: websocket → Spark → H3 → anomaly → AI incident report."],
+    ["My anomaly detector pages an AI agent","The agent writes the incident report with a root-cause hypothesis."],
+    ["Hexagons are the answer","H3 geospatial bucketing in 3 minutes. Visual post."]],
+ 15:[["I ported my Python MCP server to TypeScript","Same tools, second language — the perfect way to actually learn."],
+    ["Python dev learning TypeScript in the AI era","Read fluently, review everything, build occasionally. My system."],
+    ["What TS's type system taught me about my Python","Cross-language lessons. Concrete before/after."]],
+ 16:[["My data platform has a face now","Next.js explorer over the vendor ownership graph. Demo video."],
+    ["The last 10% that doubles perceived value","Why data engineers should ship one UI. Repo → product."],
+    ["Zero to deployed on Vercel in a day","As a Python-first dev. What surprised me."]],
+ 17:[["18 weeks ago I was a script writer","The full portfolio reveal: 3 systems, 2 languages, live demos. Recap thread."],
+    ["How I package a $2,500 AI agent gig","Real deliverables list. Why 'agent + evals + HITL' beats 'chatbot'."],
+    ["The audit: the easiest service to sell","A written review, zero implementation risk. How I scoped mine."]],
+ 18:[["I sat DP-750 today — honest prep breakdown","What the project work covered vs what needed study."],
+    ["The rate ladder: $25 → $85 → $120","What actually moved the needle at each step. Numbers."],
+    ["What I'd do differently","The 18-week retrospective. Honest failures included."]]
+};
+const DUE=["Mon","Wed","Fri"];
+/* Camera practice prompts — 5–10 min, reps not reach */
+const CAMERA=[
+ "Explain this week's build to a non-technical friend. No jargon.",
+ "Whiteboard bronze → silver → gold from memory, on camera.",
+ "Teach 'what is entity resolution?' in 5 minutes with one example.",
+ "Show your architecture diagram. Name 3 things you'd change.",
+ "Tell the story of the worst bug you hit this week.",
+ "Explain an MCP server with a restaurant-waiter analogy.",
+ "Pitch your flagship project in 60 seconds. Then again in 5 minutes.",
+ "Convince an imaginary skeptical CTO that evals matter.",
+ "Read your last diary entry aloud, then expand on it freely.",
+ "Explain RAG vs fine-tuning to a marketer.",
+ "Screen-record a repo walkthrough, narrating every folder.",
+ "Defend your stack choice (Fabric) against an imaginary AWS fan.",
+ "Explain human-in-the-loop and why a client should WANT it.",
+ "Describe idempotency using a coffee machine analogy.",
+ "Mock client call: scope a data pipeline project out loud.",
+ "Walk through: what happens when your pipeline fails at 2am?",
+ "Teach one Linux command you learned this week.",
+ "Friendly rant: the tutorial trap, and how you escaped it.",
+ "Answer the 5 Hard Questions on camera, no notes.",
+ "Explain your vendor ownership graph like a detective story."
+];
+/* Developer Craft — one Friday drill per week, applied to that week's real project */
+const CRAFT=[
+ {w:1,n:"Bash fundamentals",a:"Warm-up scraper",k:["Pipes, xargs, redirection mastered","Ingestion launcher as shell script","set -euo pipefail everywhere"]},
+ {w:2,n:"jq + awk + sed",a:"Tender API responses",k:["Explore raw API dump entirely in shell","One jq one-liner you're proud of","Extract a CSV with awk"]},
+ {w:3,n:"Git advanced",a:"P1 repo",k:["Interactive rebase a messy branch","git bisect a planted bug","Try worktrees for parallel work"]},
+ {w:4,n:"Docker deep",a:"Ingestion service",k:["Multi-stage build","Image under 200MB","Healthcheck + compose file"]},
+ {w:5,n:"GitHub Actions deep",a:"P1 CI",k:["Dependency caching added","Matrix build configured","CI time cut in half"]},
+ {w:6,n:"cron vs systemd timers",a:"P1 ingestion",k:["Scraper as systemd service","journald logging reviewed","Restart policy tested"]},
+ {w:7,n:"SSH + tmux",a:"Agent test runs",k:["Key auth + ~/.ssh/config aliases","SSH tunnel used for real","Long job survives disconnect in tmux"]},
+ {w:8,n:"pytest advanced",a:"P1 dedup logic",k:["Fixtures + parametrize","Property-based test with Hypothesis","One bug found by Hypothesis"]},
+ {w:9,n:"Makefiles",a:"All repos",k:["make setup/test/eval/docs everywhere","Tried just as alternative","README documents targets"]},
+ {w:10,n:"Linux ops",a:"Spark jobs",k:["htop/iotop/ncdu fluency","Found a real bottleneck","Explained it in diary"]},
+ {w:11,n:"Networking",a:"P2 alerts",k:["DNS + TLS handshake understood","curl -v debugging session","Webhook debugged end-to-end"]},
+ {w:12,n:"Secrets hygiene",a:"All repos",k:["pre-commit hooks installed","gitleaks scan clean on all repos","Key rotation done once"]},
+ {w:13,n:"Terraform basics",a:"MCP infra",k:["VPS + one Azure resource as code","terraform destroy + recreate works","State file understood"]},
+ {w:14,n:"Python profiling",a:"AIS ingester",k:["cProfile + py-spy flamegraph","One hot path 2x faster","Flamegraph posted"]},
+ {w:15,n:"TS toolchain",a:"TS MCP server",k:["pnpm + strict tsconfig from scratch","esbuild bundling","vitest suite running"]},
+ {w:16,n:"Nginx + TLS",a:"MCP deployment",k:["Reverse proxy in front of MCP","certbot TLS working","Rate limiting configured"]},
+ {w:17,n:"Prometheus + Grafana",a:"Everything",k:["Both running on VPS","Pipeline + agent metrics scraped","One unified dashboard"]},
+ {w:18,n:"Postgres admin",a:"P1 serving DB",k:["Index added, EXPLAIN ANALYZE before/after","pg_dump backup + restore drill","Connection pooling understood"]}
+];
+/* AI Engineering Spine v2 — 15 disciplines, 3 levels */
+const SPINE=[
+ {n:"Eval-driven development",p:"Eval set before agent. CI regression gates. Validate the LLM judge itself."},
+ {n:"Context engineering",p:"Token budgets, retrieval packing order, tool descriptions, compaction memory."},
+ {n:"Structured outputs",p:"Schema-constrained generation + retry-on-invalid, everywhere."},
+ {n:"Observability",p:"Traces, cost/latency per run, OpenTelemetry export to Grafana."},
+ {n:"Guardrails & HITL",p:"Approval gates, scope guardrails, audit trails."},
+ {n:"MCP engineering",p:"Servers in Python AND TypeScript. Auth, tools vs resources, deployment."},
+ {n:"Agent state & memory",p:"Checkpointing, resumability. Scratchpad vs episodic vs semantic — design one for real."},
+ {n:"GraphRAG / graph retrieval",p:"Retrieval that traverses the vendor graph. Compare vs plain RAG on evals."},
+ {n:"Reranking",p:"Cross-encoder reranker + RRF over hybrid retrieval. Measure the lift."},
+ {n:"Agent security",p:"Prompt-injection defense (scraped text = hostile input), least-privilege tools, sandboxing."},
+ {n:"Cost engineering & routing",p:"Cheap model for triage, strong for reasoning. Semantic caching. $/1,000 items."},
+ {n:"Multi-agent orchestration",p:"Supervisor/worker for P2. Write when multi-agent is WRONG."},
+ {n:"Prompt optimization",p:"A/B variants through the eval harness. Try DSPy-style optimization once."},
+ {n:"Local inference & serving",p:"Ollama for dev/evals. Understand vLLM, quantization, self-host economics."},
+ {n:"Fine-tuning literacy",p:"When to tune vs prompt vs RAG. Distill the entity classifier; compare cost/quality."}
+];
+const PROJECTS=[
+ {id:"p1",title:"P1 · Contracts Intelligence + Vendor Graph",wr:"Weeks 3–8",stack:"Fabric · Azure Databricks · dbt · LangGraph · PydanticAI · MCP",
+  desc:"Tenders from TED/SAM.gov/Find a Tender, entity-resolved against Companies House + OpenSanctions. Who wins government contracts — and who owns them.",
+  del:["Architecture diagram BEFORE code","Bronze from 2+ tender sources (idempotent)","Silver dedup + normalization, dbt tests","Entity resolution v1 (deterministic) + 200 labeled pairs","Entity resolution v2 (LLM-adjudicated) — precision/recall measured","Companies House officers/PSC graph edges","OpenSanctions screening pipeline","Gold marts: buyer profiles, vendor win-rates","Hybrid retrieval (BM25+vector) — recall@5 measured","Reranker added — lift measured","LangGraph bid & risk agent + HITL gate","PydanticAI BidBrief structured output","LangSmith traces, 20+ runs, cost per run","Python MCP server deployed + Claude Desktop screenshot","Eval regression gate in GitHub Actions","3+ ADRs, README, Loom walkthrough"]},
+ {id:"p2",title:"P2 · Regulatory Change Intelligence",wr:"Weeks 9–12",stack:"Fabric · Azure OpenAI · LangGraph · PydanticAI",
+  desc:"Federal Register, EUR-Lex, legislation.gov.uk + one scraped no-API regulator. Versioned corpus, semantic diffing, cited answers, HITL alerts.",
+  del:["Architecture diagram BEFORE code","Ingestion for 3 API sources + 1 scraped source","Document version store (every revision kept)","Semantic diff engine — meaningful vs cosmetic, tested on 20 diffs","Cited RAG — every claim links passage+doc+version","Citation-accuracy eval ≥95% measured","PydanticAI ImpactBrief structured output","Subscription profiles + HITL alert gate","Multi-agent: per-source monitors → analyst (supervisor/worker)","Azure OpenAI deployment + guardrails + audit trail","Guardrail trigger screenshot","2+ ADRs, README, Loom walkthrough"]},
+ {id:"p3",title:"P3 · Maritime Traffic Intelligence",wr:"Weeks 13–14",stack:"aisstream.io · Event Hubs · Spark Structured Streaming · H3 · PydanticAI",
+  desc:"Live global ship-position firehose → congestion index + anomaly incident agent. Real streaming, scope-capped at 2 weeks.",
+  del:["Websocket ingester → Event Hubs running 24h+","Spark Structured Streaming with watermarking (late-data test passed)","H3 geospatial bucketing","Gold: congestion index vs 7-day baseline","Anomaly rule + PydanticAI IncidentReport agent","Alert channel end-to-end test","Plain-English watermarking explanation written","2 ADRs, README, demo clip"]},
+ {id:"ts",title:"TS · TypeScript Track",wr:"Daily W1–14 · Deep W15–16",stack:"TypeScript · Node · MCP SDK · Next.js · Vercel · vitest",
+  desc:"30–45 min/day reading + reviewing AI-generated TS. Then two real builds: MCP server port and the vendor-graph explorer UI.",
+  del:["TS handbook core sections read (once)","Daily habit W1–14: review every AI-generated TS line","MCP server ported to TypeScript","TS server used from Claude Desktop (screenshot)","Next.js vendor-graph explorer built","Deployed on Vercel — live demo URL","Agent brief triggerable from the UI","Diary: 10+ TS idioms learned from reviewing"]}
+];
+const BUDGET=[
+ ["DP-750 Exam (Azure Databricks DE)",165],["DP-600 Exam (Fabric Analytics)",165],
+ ["Azure credits (Databricks, Event Hubs, OpenAI)",200],["Claude + OpenAI API credits",70],
+ ["AWS usage (Lambda, S3, secondary)",60],["Loom Pro (1 month)",15],
+ ["Fiverr gig thumbnails",40],["Domain + portfolio site",20],
+ ["VPS for MCP server",10],["AWS DEA exam (optional)",75],["Buffer",180]
+];
+const CERTS=[
+ {id:"dp750",primary:true,name:"DP-750 · Azure Databricks Data Engineer Associate",meta:"~$165 · ~120 min · Target: Week 18",why:"Validates Databricks inside the Microsoft ecosystem where your Fabric clients live. Your project work covers most exam topics.",
+  chk:["Workspaces & cluster architecture","Delta Lake: transactions, time travel, Z-Order","PySpark transformations & optimization","Unity Catalog governance","Pipelines & monitoring","Security: secrets, RBAC, networking","Practice exam ≥80%"]},
+ {id:"dp600",primary:false,name:"DP-600 · Fabric Analytics Engineer Associate",meta:"~$165 · 100 min · Target: +3–4 weeks after DP-750",why:"Completes the Microsoft data platform story: lakehouses, warehouses, semantic models, Power BI, governance.",
+  chk:["Lakehouse vs Warehouse decisions","Fabric Data Factory pipelines","Semantic models + Power BI","SQL / KQL / DAX","Governance & access control","Practice exam"]},
+ {id:"dea",primary:false,name:"AWS DEA-C01 (optional third)",meta:"$150 ($75 w/ SAA voucher) · Only after both Microsoft certs",why:"Cross-cloud breadth. Your SAA makes it easier. Do not prioritize.",chk:["Decide after Week 18"]}
+];
+const MARKET_NOW=[
+ "Raise Upwork rate to $85/hr — TODAY (Week 1, not Week 17)",
+ "Upwork title: 'Microsoft Fabric & Azure Databricks Data Engineer | AI Workflow Automation'",
+ "Rewrite Upwork bio: outcome first, tools second",
+ "Pause low-end 'web scraping' / 'Octoparse' Fiverr gigs",
+ "Update existing Fabric gig copy (keep URL slug — SEO)",
+ "Update ETL gig description to reference Fabric + Azure Databricks"
+];
+const MARKET_LAUNCH=[
+ "Gig 1 live: Fabric lakehouse build ($800/$2,000/$4,000)",
+ "Gig 2 live: AI agent + RAG + HITL + observability ($1,500/$3,000/$5,000)",
+ "Gig 3 live: architecture audit ($400/$600 flat)",
+ "Loom demo attached to every gig",
+ "10 outreach messages sent (problem-first, 3 sentences)",
+ "GitHub profile README updated with positioning",
+ "Loom walkthrough recorded for all 3 projects",
+ "Certs added to LinkedIn + Upwork when passed",
+ "Raise rates 30% after DP-750"
+];
+const RATES=[["85","Today — 888 reviews justify it"],["100","After Project 1 ships"],["120","After DP-750"],["150","After full portfolio + DP-600"]];
+/* ============ STATE ============ */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY="lj_tracker_v3";
+function defaultState(){return{done:[],gates:[],content:{},camDone:0,camIdx:Math.floor(Math.random()*CAMERA.length),craft:[],spine:{},projStatus:{},projDel:[],notes:{},links:{},diary:[],budget:{},certStatus:{},certChk:[],market:[],rates:{},streak:0,lastDay:"",startDate:todayStr(),wOv:null,dOv:null,gtv:[],planb:[],income:{},trips:[]};}
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+let state;
+try{state=Object.assign(defaultState(),JSON.parse(localStorage.getItem(KEY)||"{}"));}catch(e){state=defaultState();}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+function yesterdayStr(){const y=new Date();y.setDate(y.getDate()-1);return y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");}
+function touch(){const td=todayStr();if(state.lastDay===td)return;state.streak=(state.lastDay===yesterdayStr())?state.streak+1:1;state.lastDay=td;}
+function dispStreak(){if(state.lastDay===todayStr()||state.lastDay===yesterdayStr())return state.streak;return 0;}
+function curWeek(){if(state.wOv)return Math.min(TOTAL_WEEKS,Math.max(1,state.wOv));const diff=Math.floor((new Date(todayStr())-new Date(state.startDate))/864e5);return Math.min(TOTAL_WEEKS,Math.max(1,Math.floor(diff/7)+1));}
+function curDay(){if(state.dOv)return Math.min(7,Math.max(1,state.dOv));const diff=Math.floor((new Date(todayStr())-new Date(state.startDate))/864e5);return Math.min(7,Math.max(1,(diff%7)+1));}
+function xp(){let x=0;state.done.forEach(id=>{const m=id.match(/^w(\d+)d(\d+)t(\d+)$/);if(m){const wk=WEEKS[+m[1]-1];if(wk&&wk.days[+m[2]]&&wk.days[+m[2]].t[+m[3]])x+=PTS[wk.days[+m[2]].t[+m[3]].c]||10;}});
+ x+=state.gates.length*50;
+ Object.values(state.content).forEach(v=>{if(v===2)x+=20;else if(v===1)x+=5;});
+ x+=state.craft.length*8+state.camDone*10+state.projDel.length*6+state.certChk.length*5+state.market.length*5;
+ x+=((state.gtv||[]).length+(state.planb||[]).length+(state.trips||[]).length)*10;
+ Object.values(state.spine).forEach(l=>x+=l*10);
+ return x;}
+function totalTasks(){return WEEKS.reduce((a,w)=>a+w.days.reduce((b,d)=>b+d.t.length,0),0);}
+function weekProg(w){const wk=WEEKS[w-1];let tot=0,dn=0;wk.days.forEach((d,di)=>d.t.forEach((_,ti)=>{tot++;if(state.done.includes(`w${w}d${di}t${ti}`))dn++;}));return{tot,dn};}
+function toast(m){const el=$("#toast");el.textContent=m;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),2200);}
+function confetti(){const box=$("#confetti");box.innerHTML="";const cols=["#7c3aed","#22d3ee","#10b981","#f59e0b","#f472b6","#fb923c"];for(let i=0;i<90;i++){const c=document.createElement("div");c.className="conf";c.style.left=Math.random()*100+"vw";c.style.background=cols[i%6];c.style.animationDuration=(1.6+Math.random()*1.8)+"s";c.style.animationDelay=(Math.random()*.6)+"s";box.appendChild(c);}setTimeout(()=>box.innerHTML="",3800);}
+
+/* ============ NAV ============ */
+const NAV=[["dashboard","🏠","Dashboard"],["mission","🎯","Mission Control"],["weekly","📅","Weekly Plan"],["content","📣","Content Engine"],["craft","🛠️","Dev Craft"],["spine","🧠","AI Spine"],["projects","🏗️","Projects"],["diary","📖","Diary"],["market","💼","Market"],["budget","💰","Budget & Certs"],["settings","⚙️","Settings"]];
+function buildNav(){$("#nav").innerHTML=NAV.map(n=>`<div class="nav-item" data-v="${n[0]}" onclick="go('${n[0]}')"><span class="ico">${n[1]}</span>${n[2]}</div>`).join("");}
+function go(v){document.querySelectorAll(".view").forEach(e=>e.classList.remove("active"));$("#view-"+v).classList.add("active");document.querySelectorAll(".nav-item").forEach(e=>e.classList.toggle("active",e.dataset.v===v));$("#main").scrollTop=0;renderAll(v);}
+
+/* ============ TASKS ============ */
+function nextAction(){const cw=curWeek();for(let w=cw;w<=TOTAL_WEEKS;w++){const wk=WEEKS[w-1];for(let di=0;di<wk.days.length;di++)for(let ti=0;ti<wk.days[di].t.length;ti++){const id=`w${w}d${di}t${ti}`;if(!state.done.includes(id))return{w,di,ti,id,task:wk.days[di].t[ti]};}}
+ for(let w=1;w<cw;w++){const wk=WEEKS[w-1];for(let di=0;di<wk.days.length;di++)for(let ti=0;ti<wk.days[di].t.length;ti++){const id=`w${w}d${di}t${ti}`;if(!state.done.includes(id))return{w,di,ti,id,task:wk.days[di].t[ti]};}}
+ return null;}
+function toggleTask(id){const i=state.done.indexOf(id);if(i>-1)state.done.splice(i,1);else{state.done.push(id);touch();}save();renderAll();}
+function passGate(w){if(state.gates.includes(w))return;state.gates.push(w);touch();save();const ph=phaseOf(w);const isPhaseEnd=ph.we===w;const em=w===TOTAL_WEEKS?"👑":isPhaseEnd?"🏆":"🎉";
+ $("#celebrate").innerHTML=`<div class="celebrate-card"><div class="emoji">${em}</div><h2>WEEK ${w} COMPLETE</h2><p>${esc(ph.name)} · ${isPhaseEnd?"PHASE CLEARED":"gate passed"} · +50 XP</p><button class="btn" onclick="closeCeleb()">Continue →</button></div>`;
+ $("#celebrate").classList.add("show");confetti();renderAll();}
+function closeCeleb(){$("#celebrate").classList.remove("show");}
+function taskRow(id,task,small){const dn=state.done.includes(id);return`<div class="task ${dn?'complete':''}"><div class="cbox ${dn?'done':''}" onclick="toggleTask('${id}')">${dn?"✓":""}</div><div class="txt">${esc(task.x)}</div><span class="pill cat-${task.c}">${CATN[task.c]}</span></div>`;}
+
+/* ============ DASHBOARD ============ */
+function renderDashboard(){const cw=curWeek(),cd=curDay(),ph=phaseOf(cw),wk=WEEKS[cw-1],na=nextAction();
+ const allDone=state.done.length,tt=totalTasks();
+ const start=new Date(state.startDate);const end=new Date(start);end.setDate(end.getDate()+TOTAL_WEEKS*7);const daysLeft=Math.max(0,Math.ceil((end-new Date(todayStr()))/864e5));
+ const dow=new Date().getDay();// 0 Sun
+ const isContentDay=[1,3,5].includes(dow);const isCraftDay=dow===5;const isCamDay=[2,4,6].includes(dow);
+ const wkContent=CONTENT[cw]||[];const nextIdea=wkContent.find((_,i)=>(state.content[`w${cw}i${i}`]||0)<2);
+ const drill=CRAFT[cw-1];
+ let html=`<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px">
+   <span class="badge" style="background:${ph.color}22;color:${ph.color}">● ${esc(ph.name)}</span>
+   <span class="badge" style="background:var(--bg2);border:1px solid var(--border)">Week ${cw} · Day ${cd}</span>
+   <span class="badge" style="background:var(--bg2);border:1px solid var(--border)">🔥 ${dispStreak()}-day streak</span></div>`;
+ if(na){html+=`<div class="next-card"><div class="lab">Your next action right now</div><div class="big">${esc(na.task.x)}</div>
+  <div class="ctx"><span>Week ${na.w}</span>·<span>${esc(WEEKS[na.w-1].days[na.di].l)}</span>·<span class="pill cat-${na.task.c}">${CATN[na.task.c]}</span></div>
+  <button class="btn" onclick="enterFocus()">⚡ Enter Focus Mode</button> <button class="btn btn-ghost" style="margin-left:8px" onclick="toggleTask('${na.id}')">✓ Mark Done</button></div>`;}
+ else html+=`<div class="next-card"><div class="lab">Status</div><div class="big" style="color:var(--green)">All ${tt} tasks complete. You're not the same engineer. 👑</div></div>`;
+ html+=`<div class="stats">
+  <div class="stat"><div class="v" style="color:var(--accent)">${xp()}</div><div class="k">Total XP</div></div>
+  <div class="stat"><div class="v" style="color:var(--green)">${allDone}<span style="font-size:14px;color:var(--t3)">/${tt}</span></div><div class="k">Tasks done</div></div>
+  <div class="stat"><div class="v" style="color:var(--fire)">${dispStreak()}</div><div class="k">Day streak</div></div>
+  <div class="stat"><div class="v" style="color:var(--cyan)">${daysLeft}</div><div class="k">Days remaining</div></div></div>`;
+ // next key date strip
+ const nki=nextKeyIdx();
+ if(nki>-1){const nk=KEYDATES[nki];const kdDays=Math.max(0,Math.ceil((new Date(nk.d)-new Date(todayStr()))/864e5));
+  html+=`<div class="card" style="margin-bottom:16px;padding:11px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span>🎯</span><b style="font-size:13px;color:var(--cyan)">Next key date: ${esc(nk.label)}</b><span style="font-size:13px;color:var(--t2)">${esc(nk.what)}</span><span class="pill due-tag" style="margin-left:auto">${kdDays} days left</span></div>`;}
+ // today panel
+ const day=wk.days[Math.min(cd-1,wk.days.length-1)];const di=Math.min(cd-1,wk.days.length-1);
+ let dn=0;day.t.forEach((_,ti)=>{if(state.done.includes(`w${cw}d${di}t${ti}`))dn++;});
+ html+=`<div class="card" style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="font-size:15px">Today — ${esc(day.l)}</h3><span style="font-size:12px;color:var(--t2)">${dn} of ${day.t.length} done</span></div>
+  <div class="pbar" style="margin-bottom:10px"><i style="width:${day.t.length?Math.round(dn/day.t.length*100):0}%"></i></div>
+  ${day.t.map((task,ti)=>taskRow(`w${cw}d${di}t${ti}`,task)).join("")}</div>`;
+ // side quests today
+ let sq="";
+ if(isContentDay&&nextIdea)sq+=`<div class="task"><span>📣</span><div class="txt"><b>Content due today:</b> ${esc(nextIdea[0])} <span style="color:var(--t3)">— Content Engine tab</span></div></div>`;
+ if(isCraftDay&&drill)sq+=`<div class="task"><span>🛠️</span><div class="txt"><b>Friday craft drill:</b> ${esc(drill.n)} <span style="color:var(--t3)">— applied to ${esc(drill.a)}</span></div></div>`;
+ if(isCamDay)sq+=`<div class="task"><span>🎥</span><div class="txt"><b>Camera rep (5–10 min):</b> low stakes, just talk. Content Engine tab has your prompt.</div></div>`;
+ if(dow===5)sq+=`<div class="task"><span>🎯</span><div class="txt"><b>Mission check (Fridays):</b> open Mission Control — is the GTV checklist on schedule?</div></div>`;
+ sq+=`<div class="task"><span>⌨️</span><div class="txt"><b>TypeScript 30–45 min:</b> read/review today's AI-generated TS, note one idiom.</div></div>
+      <div class="task"><span>📖</span><div class="txt"><b>Diary:</b> one paragraph — decision, why, trade-off.</div></div>`;
+ html+=`<div class="card" style="margin-bottom:16px"><h3 style="font-size:15px;margin-bottom:8px">Daily threads</h3>${sq}</div>`;
+ // gate + overall
+ const wp=weekProg(cw);const passed=state.gates.includes(cw);
+ html+=`<div class="gate-box"><div class="gl">Week ${cw} gate</div><div class="gq">"${esc(wk.gate)}"</div>
+  <div class="pbar" style="margin-bottom:10px"><i style="width:${Math.round(wp.dn/wp.tot*100)}%"></i></div>
+  ${passed?`<span class="badge s-2">✓ Gate passed</span>`:`<button class="btn btn-sm btn-green" onclick="passGate(${cw})">✓ Mark Gate Passed</button>`}</div>`;
+ const pct=Math.round(allDone/tt*100);
+ html+=`<div class="card" style="margin-top:16px"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><h3 style="font-size:15px">Overall sprint</h3><b>${pct}%</b></div><div class="pbar"><i style="width:${pct}%"></i></div>
+  <div class="mini-note">Gates passed: ${state.gates.length}/${TOTAL_WEEKS} · Posts published: ${Object.values(state.content).filter(v=>v===2).length}/54 · Camera reps: ${state.camDone}</div></div>`;
+ $("#view-dashboard").innerHTML=html;}
+
+/* ============ MISSION CONTROL ============ */
+const KEYDATES=[
+ {d:"2026-09-06",label:"Sep 6, 2026",what:"Flagship 1 + MCP live (Week 8)"},
+ {d:"2026-10-04",label:"Oct 4",what:"Regulatory agent shipped (Week 12)"},
+ {d:"2026-11-01",label:"Nov 1",what:"TS builds + live UI (Week 16)"},
+ {d:"2026-11-15",label:"Nov 15",what:"Sprint complete · DP-750 sat"},
+ {d:"2027-01-31",label:"Dec–Jan",what:"GTV evidence file written"},
+ {d:"2027-02-28",label:"Feb 2027",what:"File GTV endorsement (£766)"},
+ {d:"2027-04-30",label:"Mar–Apr 2027",what:"Endorsement decision window"}
+];
+const GTV_ITEMS=[
+ ["Passport valid 2+ years — verified","due Aug"],
+ ["Transcripts + degree certificate ordered","due Aug"],
+ ["3 referees shortlisted and briefed","due Sep"],
+ ["Client reference letter #1 secured","due Oct"],
+ ["Client reference letter #2 secured","due Oct"],
+ ["Public talk / meetup recording delivered","due Nov"],
+ ["50+ technical posts published (see Content tab)","due Nov"],
+ ["Income growth documented: $25→$85–120/hr proof pack","due Dec"],
+ ["10 evidence items selected + endorsement narrative drafted","due Jan"],
+ ["Optional adviser review booked","due Jan"],
+ ["Endorsement FILED","due Feb 2027"]
+];
+const PLANB_ITEMS=[
+ "German embassy Lagos: appointment lead time checked (August!)",
+ "Chancenkarte points self-assessment ≥6 verified",
+ "Degree recognition (anabin/ZAB) status checked",
+ "Blocked-account cost (~€13.1k) savings plan started",
+ "German CV variant prepared",
+ "Decision checkpoint (Nov): UK-first confirmed or Germany triggered"
+];
+const INCOME_MONTHS=[["2026-07","Jul 2026",1500],["2026-08","Aug 2026",2000],["2026-09","Sep 2026",2500],["2026-10","Oct 2026",3000],["2026-11","Nov 2026",3500],["2026-12","Dec 2026",4000],["2027-01","Jan 2027",4500],["2027-02","Feb 2027",5000],["2027-03","Mar 2027",5500],["2027-04","Apr 2027",6000]];
+const TRIPS=[
+ {name:"Leg 1 · Nairobi, Kenya",win:"late Oct (Wk 15–16)",items:["Kenya eTA applied (etakenya.go.ke, ~$30)","Coworking booked (iHub / Nairobi Garage)","1 meetup/talk scheduled","Flights booked (~$350–500)"]},
+ {name:"Leg 2 · Kigali, Rwanda",win:"Nov–Dec (post-sprint)",items:["Entry (visa-free/VOA for Africans) confirmed","Norrsken House day pass/membership","Flights Nairobi→Kigali (~$150–250)"]},
+ {name:"Leg 3 · Zanzibar, Tanzania",win:"Dec",items:["Tanzania visa-on-arrival cash ready","Accommodation with verified wifi","Flights Kigali→Zanzibar (~$200–300)"]}
+];
+function nextKeyIdx(){const now=new Date(todayStr());return KEYDATES.findIndex(k=>new Date(k.d)>=now);}
+function toggleGtv(id){if(!state.gtv)state.gtv=[];const i=state.gtv.indexOf(id);if(i>-1)state.gtv.splice(i,1);else{state.gtv.push(id);touch();}save();renderMission();renderDashboard();}
+function togglePlanb(id){if(!state.planb)state.planb=[];const i=state.planb.indexOf(id);if(i>-1)state.planb.splice(i,1);else{state.planb.push(id);touch();}save();renderMission();renderDashboard();}
+function toggleTrip(id){if(!state.trips)state.trips=[];const i=state.trips.indexOf(id);if(i>-1)state.trips.splice(i,1);else{state.trips.push(id);touch();}save();renderMission();renderDashboard();}
+function saveIncome(m,v){if(!state.income)state.income={};const n=parseFloat(v);if(v===""||isNaN(n))delete state.income[m];else state.income[m]=n;save();renderMission();}
+function renderMission(){const nki=nextKeyIdx();
+ let html=`<div class="page-title">Mission Control</div><div class="page-sub">The mission behind the sprint: income, portfolio, and the UK Global Talent visa — with Germany as Plan B.</div>`;
+ // North Star banner
+ html+=`<div class="next-card"><div class="lab">North Star</div>
+  <div class="big">One sprint, three payloads: Income · Portfolio · Visa evidence.</div>
+  <div class="ctx"><span>Every week of building feeds all three. Finish the sprint by Nov 15 → file UK Global Talent endorsement Feb 2027 → decision by April.</span></div></div>`;
+ // Key dates strip
+ html+=`<div class="kd-strip">${KEYDATES.map((k,i)=>{const cls=nki===-1?"past":(i===nki?"next":(i<nki?"past":""));
+  return`<div class="kd ${cls}"><div class="kdd">${esc(k.label)}${i===nki?" · NEXT":""}</div><div class="kdw">${esc(k.what)}</div></div>`;}).join("")}</div>`;
+ // GTV evidence checklist
+ const gtvDone=(state.gtv||[]).length;
+ html+=`<div class="card" style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="font-size:15px">🇬🇧 UK Global Talent — Evidence Checklist</h3><span style="font-size:12px;color:var(--t2)">${gtvDone} of ${GTV_ITEMS.length}</span></div>
+  <div class="pbar" style="margin-bottom:10px"><i style="width:${Math.round(gtvDone/GTV_ITEMS.length*100)}%"></i></div>
+  ${GTV_ITEMS.map((it,i)=>{const id="g"+i;const dn=(state.gtv||[]).includes(id);
+   return`<div class="task ${dn?'complete':''}"><div class="cbox ${dn?'done':''}" onclick="toggleGtv('${id}')">${dn?"✓":""}</div><div class="txt">${esc(it[0])}</div><span class="pill due-tag">${esc(it[1])}</span></div>`;}).join("")}</div>`;
+ // Germany Plan B
+ const pbDone=(state.planb||[]).length;
+ html+=`<div class="card" style="margin-bottom:16px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3 style="font-size:15px">🇩🇪 Germany Plan B — parallel documents</h3><span style="font-size:12px;color:var(--t2)">${pbDone} of ${PLANB_ITEMS.length}</span></div>
+  ${PLANB_ITEMS.map((it,i)=>{const id="pb"+i;const dn=(state.planb||[]).includes(id);
+   return`<div class="task ${dn?'complete':''}"><div class="cbox ${dn?'done':''}" onclick="togglePlanb('${id}')">${dn?"✓":""}</div><div class="txt">${esc(it)}</div></div>`;}).join("")}</div>`;
+ // Income engine
+ const banked=Object.values(state.income||{}).reduce((a,b)=>a+(+b||0),0);
+ html+=`<div class="card" style="margin-bottom:16px"><h3 style="font-size:15px;margin-bottom:4px">💵 Income Engine</h3>
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><b style="color:var(--green)">$${banked.toLocaleString()} banked</b><span class="mini-note" style="margin-top:0">Visa fund target: £10–15k in USD/GBP — never naira.</span></div>
+  <table class="tbl"><tr><th>Month</th><th>Earned (USD)</th><th>Target</th></tr>
+  ${INCOME_MONTHS.map(m=>{const v=(state.income||{})[m[0]];const hit=v!=null&&v>=m[2];
+   return`<tr><td>${esc(m[1])}</td><td><input type="number" class="inp" style="margin-top:0;max-width:140px" min="0" step="50" value="${v!=null?v:""}" placeholder="0" onchange="saveIncome('${m[0]}',this.value)"></td><td class="mono" style="color:${hit?'var(--green)':'var(--t3)'}">$${m[2].toLocaleString()}${hit?" ✓":""}</td></tr>`;}).join("")}</table></div>`;
+ // Africa trip planner
+ html+=`<div class="card"><h3 style="font-size:15px;margin-bottom:10px">🌍 Africa Trip Planner</h3><div class="trip-grid">
+  ${TRIPS.map((tr,ti)=>`<div class="card" style="background:var(--bg2)"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;margin-bottom:8px"><b style="font-size:13.5px">${esc(tr.name)}</b><span class="pill due-tag">${esc(tr.win)}</span></div>
+   ${tr.items.map((it,ii)=>{const id="t"+ti+"i"+ii;const dn=(state.trips||[]).includes(id);
+    return`<div class="task ${dn?'complete':''}"><div class="cbox ${dn?'done':''}" onclick="toggleTrip('${id}')">${dn?"✓":""}</div><div class="txt" style="font-size:12.5px">${esc(it)}</div></div>`;}).join("")}</div>`).join("")}</div>
+  <div class="mini-note">Trip budget $3.5–5k total — funded from post-repricing income, never from the visa fund. No travel during Weeks 1–8.</div></div>`;
+ $("#view-mission").innerHTML=html;}
+
+/* ============ WEEKLY ============ */
+let phaseTab=null;
+function setPhase(id){phaseTab=id;renderWeekly();}
+function renderWeekly(){const cw=curWeek();if(phaseTab===null)phaseTab=phaseOf(cw).id;
+ let html=`<div class="page-title">Weekly Plan</div><div class="page-sub">18 weeks · 6 phases · one gate per week. Do not skip gates.</div>
+ <div class="phase-tabs">${PHASES.map(p=>`<button class="ptab ${p.id===phaseTab?'active':''}" style="${p.id===phaseTab?`background:${p.color};border-color:${p.color}`:''}" onclick="setPhase(${p.id})">P${p.id} · ${esc(p.name)} <span style="opacity:.7">W${p.ws}–${p.we}</span></button>`).join("")}</div>`;
+ WEEKS.filter(w=>{const p=phaseOf(w.n);return p.id===phaseTab;}).forEach(wk=>{
+  const wp=weekProg(wk.n);const passed=state.gates.includes(wk.n);const isCur=wk.n===cw;const open=isCur;
+  html+=`<div class="week-card ${isCur?'current':''} ${passed?'passed':''}" style="border-left-color:${passed?'var(--green)':phaseOf(wk.n).color}">
+   <div class="week-head" onclick="this.nextElementSibling.classList.toggle('open')">
+    <span class="wn">WEEK ${wk.n}</span><span class="wt">${esc(wk.title)} ${passed?"✓":""}</span><span class="wp">${wp.dn}/${wp.tot}</span></div>
+   <div class="week-body ${open?'open':''}"><div class="obj">${esc(wk.obj)}</div>
+   ${wk.hq?`<div class="hardq"><h4>The 5 Hard Questions</h4><ol>${wk.hq.map(q=>`<li>${esc(q)}</li>`).join("")}</ol></div>`:""}
+   ${wk.days.map((d,di)=>{let ddn=0;d.t.forEach((_,ti)=>{if(state.done.includes(`w${wk.n}d${di}t${ti}`))ddn++;});
+     return`<div class="day"><div class="day-head" onclick="this.nextElementSibling.classList.toggle('open')"><span class="dn">${esc(d.l)}</span><span class="dp">${ddn}/${d.t.length}</span></div>
+     <div class="day-body ${isCur&&di===Math.min(curDay()-1,wk.days.length-1)?'open':''}">${d.t.map((task,ti)=>taskRow(`w${wk.n}d${di}t${ti}`,task)).join("")}</div></div>`;}).join("")}
+   <div class="gate-box"><div class="gl">Gate</div><div class="gq">"${esc(wk.gate)}"</div>
+    ${passed?`<span class="badge s-2">✓ Passed</span>`:`<button class="btn btn-sm btn-green" onclick="passGate(${wk.n})">✓ Mark Gate Passed</button>`}</div>
+   </div></div>`;});
+ $("#view-weekly").innerHTML=html;}
+
+/* ============ CONTENT ENGINE ============ */
+function cycleContent(id){const v=(state.content[id]||0);state.content[id]=(v+1)%3;if(state.content[id]===2)touch();save();renderContent();renderDashboard();if(state.content[id]===2)toast("📣 Posted! +20 XP");}
+function newCam(){state.camIdx=Math.floor(Math.random()*CAMERA.length);save();renderContent();}
+function camDone(){state.camDone++;touch();save();renderContent();toast("🎥 Rep done. +10 XP. Less shy already.");}
+function renderContent(){const cw=curWeek();const posted=Object.values(state.content).filter(v=>v===2).length;
+ let html=`<div class="page-title">Content Engine</div><div class="page-sub">3 posts/week (Mon · Wed · Fri) = 54 posts in 18 weeks. Every post comes from the build. Formula: artifact + lesson + opinion.</div>
+ <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+  <div class="stat"><div class="v" style="color:var(--accent)">${posted}<span style="font-size:14px;color:var(--t3)">/54</span></div><div class="k">Posted</div></div>
+  <div class="stat"><div class="v" style="color:var(--amber)">${Object.values(state.content).filter(v=>v===1).length}</div><div class="k">Drafted</div></div>
+  <div class="stat"><div class="v" style="color:var(--cyan)">${state.camDone}</div><div class="k">Camera reps</div></div></div>
+ <div class="cam-card"><div class="lab" style="font-size:10.5px;font-weight:800;letter-spacing:2px;color:var(--cyan);text-transform:uppercase">🎥 Camera practice — 5–10 min, reps not reach</div>
+  <div class="cp">"${esc(CAMERA[state.camIdx%CAMERA.length])}"</div>
+  <button class="btn btn-sm btn-ghost" onclick="newCam()">🎲 Different prompt</button>
+  <button class="btn btn-sm btn-green" style="margin-left:8px" onclick="camDone()">✓ Recorded it (+10 XP)</button>
+  <div class="mini-note">You don't have to post these. Record → watch once → note one improvement → delete if you want. By Week 10, publish one.</div></div>`;
+ const order=[];for(let w=cw;w<=TOTAL_WEEKS;w++)order.push(w);for(let w=1;w<cw;w++)order.push(w);
+ for(const w of order){const ideas=CONTENT[w]||[];if(!ideas.length)continue;
+  html+=`<div class="cw-head" ${w===cw?'style="color:var(--accent)"':''}>Week ${w}${w===cw?" — THIS WEEK":""} · ${esc(WEEKS[w-1].title)}${w<cw?" · (past)":""}</div>`;
+  html+=ideas.map((idea,i)=>{const id=`w${w}i${i}`;const st=state.content[id]||0;
+   return`<div class="idea"><div class="it"><b>${esc(idea[0])}</b><p>${esc(idea[1])}</p><div class="due">📅 ${DUE[i]} of week ${w}</div></div>
+   <button class="cstat-btn ${st===1?'s1':st===2?'s2':''}" onclick="cycleContent('${id}')">${st===0?"💡 Idea":st===1?"✍️ Drafted":"✅ Posted"}</button></div>`;}).join("");}
+ $("#view-content").innerHTML=html;}
+
+/* ============ DEV CRAFT ============ */
+function toggleCraft(id){const i=state.craft.indexOf(id);if(i>-1)state.craft.splice(i,1);else{state.craft.push(id);touch();}save();renderCraft();}
+function renderCraft(){const cw=curWeek();
+ let html=`<div class="page-title">Developer Craft</div><div class="page-sub">One Friday drill per week, always applied to that week's real project. This is what makes you a cross-tech engineer, not just a specialist.</div>`;
+ CRAFT.forEach(c=>{const done=c.k.every((_,i)=>state.craft.includes(`c${c.w}k${i}`));
+  html+=`<div class="card" style="margin-bottom:12px;${c.w===cw?'box-shadow:0 0 0 1px var(--accent)':''}">
+   <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><span class="wn" style="font-size:11px;font-weight:800;color:var(--t3)">W${c.w}</span><b style="flex:1;font-size:14px">${esc(c.n)} ${done?"✓":""}</b><span style="font-size:11px;color:var(--cyan)">→ ${esc(c.a)}</span></div>
+   ${c.k.map((k,i)=>{const id=`c${c.w}k${i}`;const dn=state.craft.includes(id);return`<div class="task ${dn?'complete':''}"><div class="cbox ${dn?'done':''}" onclick="toggleCraft('${id}')">${dn?"✓":""}</div><div class="txt">${esc(k)}</div></div>`;}).join("")}
+   </div>`;});
+ $("#view-craft").innerHTML=html;}
+
+/* ============ AI SPINE ============ */
+const LVLS=["—","Learned","Applied","Can Teach"];
+function setSpine(i,l){state.spine[i]=state.spine[i]===l?l-1:l;if(state.spine[i]<0)state.spine[i]=0;touch();save();renderSpine();}
+function renderSpine(){const vals=SPINE.map((_,i)=>state.spine[i]||0);
+ let html=`<div class="page-title">AI Engineering Spine v2</div><div class="page-sub">15 disciplines · ~20% of every week. Target: all Applied by Week 16, ten at Can Teach by Week 18.</div>
+ <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+  <div class="stat"><div class="v" style="color:var(--accent)">${vals.filter(v=>v>=1).length}<span style="font-size:14px;color:var(--t3)">/15</span></div><div class="k">Learned</div></div>
+  <div class="stat"><div class="v" style="color:var(--cyan)">${vals.filter(v=>v>=2).length}<span style="font-size:14px;color:var(--t3)">/15</span></div><div class="k">Applied</div></div>
+  <div class="stat"><div class="v" style="color:var(--green)">${vals.filter(v=>v>=3).length}<span style="font-size:14px;color:var(--t3)">/15</span></div><div class="k">Can Teach</div></div></div>`;
+ html+=SPINE.map((s,i)=>{const l=state.spine[i]||0;
+  return`<div class="spine-row"><div class="sn"><b>${esc(s.n)}</b><p>${esc(s.p)}</p></div>
+  <div class="lvl">${[1,2,3].map(n=>`<button class="${l>=n?'on l'+n:''}" onclick="setSpine(${i},${n})">${LVLS[n]}</button>`).join("")}</div></div>`;}).join("");
+ html+=`<div class="mini-note" style="margin-top:12px">"Can Teach" = you published a post or recorded a camera rep explaining it. That's the bar.</div>`;
+ $("#view-spine").innerHTML=html;}
+
+/* ============ PROJECTS ============ */
+function cycleProj(id){state.projStatus[id]=((state.projStatus[id]||0)+1)%3;save();renderProjects();}
+function toggleDel(id){const i=state.projDel.indexOf(id);if(i>-1)state.projDel.splice(i,1);else{state.projDel.push(id);touch();}save();renderProjects();}
+function saveNote(id,v){state.notes[id]=v;save();}
+function saveLink(id,v){state.links[id]=v;save();}
+const PSTAT=["Not started","In progress","Complete"];
+function renderProjects(){let html=`<div class="page-title">Projects</div><div class="page-sub">Three deep systems + the TypeScript track. Every dataset self-extracted. Depth beats breadth.</div><div class="proj-grid">`;
+ html+=PROJECTS.map(p=>{const st=state.projStatus[p.id]||0;const dn=p.del.filter((_,i)=>state.projDel.includes(p.id+"_"+i)).length;
+  return`<div class="card proj-card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><h3>${esc(p.title)}</h3><div class="wr">${esc(p.wr)}</div><div class="stack">${esc(p.stack)}</div></div>
+   <span class="badge status-badge s-${st}" onclick="cycleProj('${p.id}')">${PSTAT[st]}</span></div>
+   <p style="color:var(--t2);font-size:13px;margin:8px 0 10px">${esc(p.desc)}</p>
+   <div class="pbar" style="margin-bottom:8px"><i style="width:${Math.round(dn/p.del.length*100)}%"></i></div>
+   <div style="max-height:260px;overflow-y:auto">${p.del.map((d,i)=>{const id=p.id+"_"+i;const c=state.projDel.includes(id);return`<div class="task ${c?'complete':''}"><div class="cbox ${c?'done':''}" onclick="toggleDel('${id}')">${c?"✓":""}</div><div class="txt" style="font-size:12.5px">${esc(d)}</div></div>`;}).join("")}</div>
+   <div class="field-lab">GitHub / demo link</div><input class="inp" value="${esc(state.links[p.id]||"")}" onchange="saveLink('${p.id}',this.value)" placeholder="https://github.com/...">
+   <div class="field-lab">Notes</div><textarea rows="2" onchange="saveNote('${p.id}',this.value)">${esc(state.notes[p.id]||"")}</textarea></div>`;}).join("");
+ html+=`</div>`;$("#view-projects").innerHTML=html;}
+
+/* ============ DIARY ============ */
+function saveDiary(){const ta=$("#diaryText");const v=ta.value.trim();if(!v)return;state.diary.unshift({d:todayStr(),w:curWeek(),c:v});touch();save();ta.value="";renderDiary();toast("📖 Entry saved");}
+function delDiary(i){if(confirm("Delete this entry?")){state.diary.splice(i,1);save();renderDiary();}}
+function renderDiary(){const words=state.diary.reduce((a,e)=>a+e.c.split(/\s+/).length,0);
+ let html=`<div class="page-title">Architecture Diary</div><div class="page-sub">One paragraph daily: what decision, why, what trade-off. Plus craft drills: "what can I do now that I couldn't last week?"</div>
+ <div class="stats" style="grid-template-columns:repeat(2,1fr)">
+  <div class="stat"><div class="v" style="color:var(--accent)">${state.diary.length}</div><div class="k">Entries</div></div>
+  <div class="stat"><div class="v" style="color:var(--cyan)">${words}</div><div class="k">Total words</div></div></div>
+ <div class="card" style="margin-bottom:18px"><textarea id="diaryText" rows="4" placeholder="What design decision did I make today, why, and what trade-off did I accept?"></textarea>
+ <button class="btn btn-sm" style="margin-top:10px" onclick="saveDiary()">Save Entry</button></div>`;
+ html+=state.diary.map((e,i)=>`<div class="entry"><div style="display:flex;justify-content:space-between"><span class="et">${esc(e.d)} · Week ${e.w}</span><button class="btn-sm" style="color:var(--t3)" onclick="delDiary(${i})">✕</button></div><div class="ec">${esc(e.c)}</div></div>`).join("");
+ $("#view-diary").innerHTML=html;}
+
+/* ============ MARKET ============ */
+function toggleMkt(id){const i=state.market.indexOf(id);if(i>-1)state.market.splice(i,1);else{state.market.push(id);touch();}save();renderMarket();}
+function toggleRate(k){state.rates[k]=!state.rates[k];save();renderMarket();if(state.rates[k])toast("💰 $"+k+"/hr milestone reached");}
+function mktRow(id,x){const dn=state.market.includes(id);return`<div class="task ${dn?'complete':''}"><div class="cbox ${dn?'done':''}" onclick="toggleMkt('${id}')">${dn?"✓":""}</div><div class="txt">${esc(x)}</div></div>`;}
+function renderMarket(){let html=`<div class="page-title">Market</div><div class="page-sub">Fiverr · Upwork · outreach. Your reputation is ahead of your pricing — fix that first.</div>
+ <div class="reality">💡 888 Fiverr reviews at 5.0, Top Rated, 100% JSS on Upwork — and you're priced like a beginner. The Week 1 rate raise is not a reward for finishing the sprint. It's already earned.</div>
+ <div class="card" style="margin-bottom:16px"><h3 style="font-size:15px;margin-bottom:8px">Immediate (Week 1 — not Week 17)</h3>${MARKET_NOW.map((x,i)=>mktRow("mn"+i,x)).join("")}</div>
+ <div class="card" style="margin-bottom:16px"><h3 style="font-size:15px;margin-bottom:8px">Launch (Weeks 17–18)</h3>${MARKET_LAUNCH.map((x,i)=>mktRow("ml"+i,x)).join("")}</div>
+ <div class="card"><h3 style="font-size:15px;margin-bottom:4px">Rate ladder</h3><p style="font-size:12.5px;color:var(--t2)">Click when reached.</p>
+ <div class="rate-ladder">${RATES.map(r=>{const on=!!state.rates[r[0]];return`<div class="rate-step ${on?'reached':''}" onclick="toggleRate('${r[0]}')"><div class="rr">$${r[0]}/hr</div><div class="rs">${esc(r[1])}</div><div class="rs" style="margin-top:6px">${on?"✓ Reached":"Tap when reached"}</div></div>`;}).join('<div style="align-self:center;color:var(--t3)">→</div>')}</div></div>`;
+ $("#view-market").innerHTML=html;}
+
+/* ============ BUDGET & CERTS ============ */
+function cycleBudget(i){const cur=state.budget[i]||"P";state.budget[i]=cur==="P"?"D":cur==="D"?"S":"P";save();renderBudget();}
+function setCert(id,s){state.certStatus[id]=s;save();renderBudget();}
+function toggleCertChk(id){const i=state.certChk.indexOf(id);if(i>-1)state.certChk.splice(i,1);else{state.certChk.push(id);touch();}save();renderBudget();}
+const BSTAT={P:"Pending",D:"Paid",S:"Saved"};
+function renderBudget(){const total=BUDGET.reduce((a,b)=>a+b[1],0);const spent=BUDGET.reduce((a,b,i)=>a+((state.budget[i]||"P")==="D"?b[1]:0),0);
+ const pct=Math.round(spent/total*100);const col=pct<60?"var(--green)":pct<85?"var(--amber)":"var(--red)";
+ let html=`<div class="page-title">Budget & Certifications</div><div class="page-sub">$${total} total. Free tiers do the heavy lifting — Fabric trial, Companies House, OpenSanctions, aisstream, Federal Register: all $0.</div>
+ <div class="card" style="margin-bottom:16px"><div style="display:flex;justify-content:space-between"><b>$${spent} spent</b><span style="color:var(--t2)">$${total-spent} remaining</span></div>
+ <div class="budget-bar"><i style="width:${pct}%;background:${col}"></i></div>
+ <table class="tbl"><tr><th>Item</th><th>Budget</th><th>Status</th></tr>
+ ${BUDGET.map((b,i)=>{const s=state.budget[i]||"P";return`<tr><td>${esc(b[0])}</td><td class="mono">$${b[1]}</td><td><button class="badge st-${s}" onclick="cycleBudget(${i})">${BSTAT[s]}</button></td></tr>`;}).join("")}</table></div>`;
+ const CS=["Studying","Registered","Passed","Skipped"];
+ html+=CERTS.map(c=>{const st=state.certStatus[c.id]||"";
+  return`<div class="card" style="margin-bottom:14px;${c.primary?'border-color:var(--accent);box-shadow:0 0 20px var(--glow)':''}">
+   <h3 style="font-size:15px">${esc(c.name)} ${c.primary?'<span class="pill cat-b">primary</span>':''}</h3>
+   <div style="font-size:12.5px;color:var(--t2);margin:4px 0 8px">${esc(c.meta)}</div>
+   <div style="font-size:13px;color:var(--t2);background:var(--bg2);border-radius:9px;padding:10px 12px;margin-bottom:10px">${esc(c.why)}</div>
+   <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px">${CS.map(s=>`<button class="cstat-btn ${st===s?'s2':''}" onclick="setCert('${c.id}','${s}')">${s}</button>`).join("")}</div>
+   ${c.chk.map((k,i)=>{const id=c.id+"c"+i;const dn=state.certChk.includes(id);return`<div class="task ${dn?'complete':''}"><div class="cbox ${dn?'done':''}" onclick="toggleCertChk('${id}')">${dn?"✓":""}</div><div class="txt" style="font-size:12.5px">${esc(k)}</div></div>`;}).join("")}</div>`;}).join("");
+ html+=`<div class="card" style="border-color:#3a1620"><h3 style="font-size:13px;color:var(--red);margin-bottom:8px">DO NOT TARGET</h3><div style="font-size:13px;color:var(--t2)">✗ Standalone Databricks DE (redundant w/ DP-750) · ✗ AI-102 (retired) · ✗ AWS AI Practitioner (too basic) · ✗ Google GenAI Leader (no technical signal)</div></div>`;
+ $("#view-budget").innerHTML=html;}
+
+/* ============ SETTINGS ============ */
+function renderSettings(){$("#view-settings").innerHTML=`<div class="page-title">Settings</div><div class="page-sub">Timeline + data management</div>
+ <div class="card"><div class="set-field"><label>Sprint start date</label><input type="date" id="setStart" value="${state.startDate}"><div class="hint">Day 1 of Week 1. Everything is computed from this.</div></div>
+ <div class="set-field"><label>Week override (1–18)</label><input type="number" id="setW" min="1" max="18" value="${state.wOv||""}" placeholder="auto"></div>
+ <div class="set-field"><label>Day override (1–7)</label><input type="number" id="setD" min="1" max="7" value="${state.dOv||""}" placeholder="auto"></div>
+ <button class="btn btn-sm" onclick="saveSettings()">Save</button></div>
+ <div class="card" style="margin-top:16px"><h3 style="font-size:15px;margin-bottom:10px">Data</h3>
+ <button class="btn btn-sm btn-ghost" onclick="exportData()">⬇ Export JSON</button>
+ <div class="field-lab">Import (paste JSON)</div><textarea id="impArea" rows="3"></textarea>
+ <button class="btn btn-sm btn-ghost" style="margin-top:8px" onclick="importData()">⬆ Import</button></div>
+ <div class="card" style="margin-top:16px;border-color:#3a1620"><h3 style="font-size:14px;color:var(--red);margin-bottom:8px">Danger zone</h3>
+ <button class="btn btn-sm btn-red" onclick="resetAll()">🗑 Reset all progress</button></div>`;}
+function saveSettings(){state.startDate=$("#setStart").value||state.startDate;const w=$("#setW").value,d=$("#setD").value;state.wOv=w?+w:null;state.dOv=d?+d:null;save();toast("⚙ Saved");renderAll();}
+function exportData(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));a.download="sprint-v3-"+todayStr()+".json";a.click();toast("⬇ Exported");}
+function importData(){try{state=Object.assign(defaultState(),JSON.parse($("#impArea").value));save();renderAll();toast("⬆ Imported");}catch(e){toast("Invalid JSON");}}
+function resetAll(){if(confirm("Wipe ALL progress? Cannot be undone.")){state=defaultState();save();renderAll();toast("Reset done");}}
+
+/* ============ FOCUS MODE ============ */
+let fTimer=null,fLeft=1500,fPaused=false,fMode="work";
+function enterFocus(){const na=nextAction();if(!na){toast("Nothing left to do 👑");return;}
+ fLeft=1500;fPaused=false;fMode="work";
+ $("#focus").innerHTML=`<div class="focus-top"><span>FOCUS MODE</span><button class="focus-x" onclick="exitFocus()">✕</button></div>
+ <div style="color:var(--t3);font-size:13px;letter-spacing:1px;margin-bottom:22px">WEEK ${na.w} · ${esc(WEEKS[na.w-1].days[na.di].l).toUpperCase()} · ${CATN[na.task.c].toUpperCase()}</div>
+ <div class="focus-task">${esc(na.task.x)}</div>
+ <div class="focus-timer mono" id="fT">25:00</div>
+ <div class="focus-btns"><button class="btn btn-green" onclick="focusDone('${na.id}')">✓ Mark Done</button>
+ <button class="btn btn-ghost" id="fP" onclick="fPause()">⏸ Pause</button>
+ <button class="btn btn-ghost" onclick="exitFocus()">✕ Exit</button></div>`;
+ $("#focus").classList.add("show");
+ clearInterval(fTimer);fTimer=setInterval(fTick,1000);}
+function fTick(){if(fPaused)return;fLeft--;const el=$("#fT");if(!el)return;const m=Math.floor(fLeft/60),s=fLeft%60;el.textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+ el.classList.toggle("warn",fLeft<=300&&fLeft>60);el.classList.toggle("danger",fLeft<=60);
+ if(fLeft<=0){clearInterval(fTimer);if(fMode==="break"){enterFocus();toast("Break over. Back to it. 🔥");}else fComplete();}}
+function fComplete(){$("#focus").innerHTML=`<div class="focus-top"><span>FOCUS MODE</span><button class="focus-x" onclick="exitFocus()">✕</button></div>
+ <div class="focus-task" style="color:var(--green)">POMODORO COMPLETE 🔥</div>
+ <div style="color:var(--t2);font-size:15px;margin-bottom:30px;max-width:420px">Stand up. Drink water. Eyes off the screen for a minute.</div>
+ <div class="focus-btns"><button class="btn" onclick="fBreak()">☕ 5-min break</button>
+ <button class="btn btn-ghost" onclick="enterFocus()">▶ Keep going</button>
+ <button class="btn btn-ghost" onclick="exitFocus()">✕ Exit</button></div>`;}
+function fBreak(){fMode="break";fLeft=300;fPaused=false;
+ $("#focus").innerHTML=`<div class="focus-top"><span>BREAK</span><button class="focus-x" onclick="exitFocus()">✕</button></div>
+ <div class="focus-task" style="color:var(--cyan)">Break time ☕</div>
+ <div class="focus-timer mono" id="fT">05:00</div>
+ <div class="focus-btns"><button class="btn btn-ghost" onclick="enterFocus()">▶ Skip break</button>
+ <button class="btn btn-ghost" onclick="exitFocus()">✕ Exit</button></div>`;
+ clearInterval(fTimer);fTimer=setInterval(fTick,1000);}
+function fPause(){fPaused=!fPaused;$("#fP").textContent=fPaused?"▶ Resume":"⏸ Pause";}
+function focusDone(id){if(!state.done.includes(id)){state.done.push(id);touch();save();}confettiMini();const na=nextAction();if(na){enterFocus();}else{exitFocus();}renderAll();}
+function confettiMini(){confetti();}
+function exitFocus(){clearInterval(fTimer);$("#focus").classList.remove("show");renderAll();}
+
+/* ============ BOOT ============ */
+function renderAll(){
+ const dEl=$("#diaryText"),iEl=$("#impArea");const dv=dEl?dEl.value:"",iv=iEl?iEl.value:"";
+ renderDashboard();renderMission();renderWeekly();renderContent();renderCraft();renderSpine();renderProjects();renderDiary();renderMarket();renderBudget();renderSettings();
+ if(dv&&$("#diaryText"))$("#diaryText").value=dv;
+ if(iv&&$("#impArea"))$("#impArea").value=iv;
+ $("#sideStreak").textContent=dispStreak();}
+buildNav();renderAll();go("dashboard"); /* v3.1 */
+window.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#focus").classList.contains("show"))exitFocus();if($("#celebrate").classList.contains("show"))closeCeleb();}});
+</script>
+</body>
+</html>
