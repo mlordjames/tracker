@@ -215,9 +215,9 @@ const TOTAL_WEEKS=18;
 const PHASES=[
  {id:1,name:"Foundation Surgery",ws:1,we:2,color:"#fb923c"},
  {id:2,name:"Contracts Intelligence",ws:3,we:8,color:"#a78bfa"},
- {id:3,name:"Regulatory Intelligence",ws:9,we:12,color:"#22d3ee"},
- {id:4,name:"Maritime Streaming",ws:13,we:14,color:"#f472b6"},
- {id:5,name:"TypeScript & Hardening",ws:15,we:16,color:"#f59e0b"},
+ {id:3,name:"Litigation Intelligence",ws:9,we:12,color:"#22d3ee"},
+ {id:4,name:"Operate & Harden",ws:13,we:14,color:"#f472b6"},
+ {id:5,name:"JS/TS & Interface",ws:15,we:16,color:"#f59e0b"},
  {id:6,name:"Market Conversion",ws:17,we:18,color:"#34d399"}
 ];
 const phaseOf=w=>PHASES.find(p=>w>=p.ws&&w<=p.we)||PHASES[5];
@@ -239,134 +239,134 @@ const WEEKS=[
   {l:"Day 5 — Fabric Bronze",t:[t("Load bronze to OneLake lakehouse","b"),t("ADR: medallion plan for P1","d")]},
   {l:"Day 6 — Craft + TS",t:[t("Craft drill: jq/awk/sed on API dump","b"),t("TS: review AI-generated code line-by-line","r"),t("Diary entry","d")]},
   {l:"Day 7 — Gate Day",t:[t("Write stranger-proof setup instructions","d"),t("Fresh clone run, time it","w"),t("✅ GATE: sub-30-min clean run verified","w")]}]},
- {n:3,title:"P1 · Multi-Source Bronze",obj:"Architecture before code. TED + SAM.gov ingested, deduplicated, idempotent.",gate:"Run the full ingest twice — are counts identical? Prove it.",days:[
-  {l:"Day 1 — Design Only (NO CODE)",t:[t("Draw full P1 architecture diagram","d"),t("Annotate 3 failure points","d")]},
-  {l:"Day 2 — TED API",t:[t("TED auth + first pull","b"),t("Handle pagination + rate limits","b")]},
-  {l:"Day 3 — SAM.gov",t:[t("SAM.gov awards ingestion","b"),t("Document both raw schemas","d")]},
-  {l:"Day 4 — Bronze Discipline",t:[t("Partitioned, immutable bronze tables","b"),t("Dedup logic on tender ID","b")]},
-  {l:"Day 5 — Idempotency",t:[t("Run-twice test, counts unchanged","w"),t("ADR: dedup + idempotency strategy","d")]},
-  {l:"Day 6 — Silver",t:[t("Databricks silver normalization","b"),t("dbt tests on silver","b")]},
-  {l:"Day 7 — Gate Day",t:[t("Full double-run with screenshot","w"),t("✅ GATE: idempotency proven","w")]}]},
- {n:4,title:"P1 · Entity Resolution v1",obj:"The unfakeable skill. Deterministic + fuzzy vendor matching, measured against 200 hand-labeled pairs.",gate:"What are your matcher's precision AND recall? Exact numbers.",days:[
-  {l:"Day 1 — Study + Design",t:[t("Learn blocking keys + ER patterns","r"),t("Design matching pipeline on paper","d")]},
+ {n:3,title:"P1 · Find a Tender Bronze",obj:"Architecture before code. Find a Tender ONLY, on the correct OCDS grain — tender/award/update/cancel stages ingested and kept distinct.",gate:"Run the full ingest twice — do business keys, values and version handling match? Prove it.",days:[
+  {l:"Day 1 — Design Only (NO CODE)",t:[t("Draw full P1 architecture — (ocid, release_id) historical model","d"),t("Annotate 3 failure points","d")]},
+  {l:"Day 2 — Find a Tender API",t:[t("Find a Tender auth + first OCDS pull","b"),t("Handle pagination + rate limits","b")]},
+  {l:"Day 3 — Release Stages",t:[t("Ingest tender/award/update/cancel stages distinctly","b"),t("Document the raw OCDS schema + stage semantics","d")]},
+  {l:"Day 4 — Bronze Discipline",t:[t("Partitioned, immutable bronze tables","b"),t("Dedup on (ocid, release_id) — never ocid alone","b")]},
+  {l:"Day 5 — Idempotency",t:[t("Run-twice test: compare business keys + values, not row counts","w"),t("ADR: (ocid, release_id) grain + idempotency strategy","d")]},
+  {l:"Day 6 — Silver",t:[t("Silver normalization + derived current status (no double-counting)","b"),t("Test: same ocid, different release_id — both retained","b")]},
+  {l:"Day 7 — Gate Day",t:[t("Full double-run, business-key diff clean","w"),t("✅ GATE: idempotency proven on business keys","w")]}]},
+ {n:4,title:"P1 · Entity Resolution v1 + First UI",obj:"Deterministic + fuzzy matching with written labeling rules, hard negatives and an unknown/not-applicable class — plus the crude review UI that doubles as the human queue.",gate:"What are your matcher's precision AND recall — and what is the review workload?",days:[
+  {l:"Day 1 — Study + Design",t:[t("Learn blocking keys + ER patterns","r"),t("Write labeling rules + define unknown/not-applicable class","d")]},
   {l:"Day 2 — Normalize",t:[t("Vendor name normalization rules","b"),t("Implement blocking keys","b")]},
   {l:"Day 3 — Matcher",t:[t("Deterministic + fuzzy matcher (rapidfuzz)","b")]},
-  {l:"Day 4 — Label Truth",t:[t("Hand-label 100 vendor pairs","b"),t("Hand-label 100 more","b")]},
-  {l:"Day 5 — Measure",t:[t("Precision + recall on labeled set","w"),t("Error analysis: top 10 failures","d")]},
-  {l:"Day 6 — Tune",t:[t("Tune matcher, re-measure","b"),t("ADR: matching approach + trade-offs","d")]},
-  {l:"Day 7 — Gate Day",t:[t("Final metrics documented in README","w"),t("✅ GATE: precision/recall recorded","w")]}]},
- {n:5,title:"P1 · ER v2 + Ownership Graph",obj:"LLM-adjudicated matching, Companies House ownership edges, OpenSanctions screening. The moat week.",gate:"Show a real vendor's ownership report — 2+ hops + sanctions check.",days:[
-  {l:"Day 1 — LLM Adjudicator",t:[t("LLM adjudicator w/ confidence output","b"),t("Route low-confidence to human queue","b")]},
+  {l:"Day 4 — Label Truth",t:[t("Hand-label 100 pairs to the written rules","b"),t("Hand-label 100 more — include hard negatives + unknowns","b")]},
+  {l:"Day 5 — Review UI",t:[t("Build crude review UI: search, results, source links","b"),t("Wire accept/reject controls to the match queue","b")]},
+  {l:"Day 6 — Measure + Tune",t:[t("Precision, recall AND review workload recorded","w"),t("Error analysis: top 10 failures + ADR on trade-offs","d")]},
+  {l:"Day 7 — Gate Day",t:[t("Final metrics + review workload in README","w"),t("✅ GATE: precision/recall/workload recorded, UI usable","w")]}]},
+ {n:5,title:"P1 · Relationships + Review Loop",obj:"Officer relationships with type, provenance and dates — never asserted as ownership. UI iterated against a real external walkthrough.",gate:"Show a real supplier's officer-relationship report — with provenance and dates — to someone outside your head.",days:[
+  {l:"Day 1 — LLM Adjudicator",t:[t("LLM adjudicator w/ confidence output","b"),t("Route low-confidence to the human review queue","b")]},
   {l:"Day 2 — Compare",t:[t("v1 vs v2 precision/recall compared","w"),t("Cost per 1,000 adjudications recorded","w")]},
   {l:"Day 3 — Companies House",t:[t("Ingest officers + PSC data","b")]},
-  {l:"Day 4 — Graph",t:[t("Build vendor↔officer↔parent edges","b"),t("Query: traverse 2+ ownership hops","b")]},
-  {l:"Day 5 — Sanctions",t:[t("OpenSanctions bulk load + screening join","b"),t("Flagged-vendor report generated","w")]},
-  {l:"Day 6 — Distill Experiment",t:[t("Small model vs LLM adjudicator: cost/quality","b"),t("ADR: adjudication design","d")]},
-  {l:"Day 7 — Gate Day",t:[t("Ownership report demo on real vendor","w"),t("✅ GATE: graph + sanctions working","w")]}]},
- {n:6,title:"P1 · Gold + Hybrid Retrieval",obj:"Buyer/vendor gold marts. Hybrid BM25+vector retrieval with reranker — all measured, never vibes.",gate:"What is recall@5 before and after the reranker?",days:[
-  {l:"Day 1 — Gold Marts",t:[t("Buyer profiles + vendor win-rate marts","b"),t("10 gold-layer dbt tests","b")]},
-  {l:"Day 2 — Vector Index",t:[t("Embed tender descriptions, build index","b"),t("ADR: vector store choice","d")]},
-  {l:"Day 3 — Hybrid",t:[t("BM25 + score fusion (RRF)","b"),t("Pure vs hybrid on 5 queries","w")]},
-  {l:"Day 4 — Eval Set",t:[t("20 query/expected-tender pairs","b"),t("Measure recall@5, record it","w")]},
-  {l:"Day 5 — Reranker",t:[t("Add cross-encoder reranker","b"),t("Measure the lift","w")]},
-  {l:"Day 6 — GraphRAG",t:[t("Graph-aware retrieval vs plain RAG","b"),t("Document retrieval architecture","d")]},
-  {l:"Day 7 — Gate Day",t:[t("Final recall@5 before/after in README","w"),t("✅ GATE: retrieval measured","w")]}]},
- {n:7,title:"P1 · Bid & Risk Agent",obj:"LangGraph agent with structured briefs, HITL gate, LangSmith traces, and a prompt-injection red-team.",gate:"Answer all 5 Hard Questions aloud — no code, no notes.",hq:["What business problem does this solve, and who pays?","How does data flow from source to agent output?","How do you know outputs are trustworthy?","What fails first under load/bad data — and recovery?","What would you charge for this, and why?"],days:[
-  {l:"Day 1 — Design on Paper",t:[t("Draw agent graph: nodes + edges","d"),t("Define tool schemas + HITL point","d")]},
-  {l:"Day 2 — Tools",t:[t("Implement search / score / ownership tools","b")]},
-  {l:"Day 3 — Structured Output",t:[t("PydanticAI BidBrief schema","b"),t("Test retry-on-invalid","w")]},
-  {l:"Day 4 — HITL",t:[t("Checkpoint: pause for approval","b"),t("Test approve AND reject paths","w")]},
-  {l:"Day 5 — Observability",t:[t("LangSmith: 20 traced runs","b"),t("Record cost + latency per run","w")]},
-  {l:"Day 6 — Harden",t:[t("Prompt A/B through eval harness","b"),t("Red-team: inject hostile scraped text","w")]},
-  {l:"Day 7 — Gate Day",t:[t("5 Hard Questions out loud","w"),t("✅ GATE: all 5 passed","w")]}]},
- {n:8,title:"P1 · MCP Server + Eval CI",obj:"Python MCP server deployed, Claude Desktop demo, regression gate in CI, Loom recorded. Flagship ships.",gate:"Can Claude Desktop call your MCP server for real data right now?",days:[
-  {l:"Day 1 — MCP Design",t:[t("Spec 3 tools with full schemas","d"),t("Scaffold Python MCP server","b")]},
-  {l:"Day 2 — Tools 1–2",t:[t("search_tenders + vendor_ownership_report","b")]},
-  {l:"Day 3 — Tool 3",t:[t("get_bid_brief wired to agent","b"),t("MCP Inspector tests pass","w")]},
-  {l:"Day 4 — Deploy",t:[t("VPS deploy + API key auth","b"),t("Claude Desktop connected — screenshot","w")]},
-  {l:"Day 5 — Regression Gate",t:[t("Eval runner in GitHub Actions","b"),t("CI fails on degraded recall — verify","w")]},
-  {l:"Day 6 — Ship It",t:[t("Loom walkthrough of P1","d"),t("README + ADR polish","d")]},
-  {l:"Day 7 — Gate Day",t:[t("Live MCP demo end-to-end","w"),t("✅ GATE: Claude Desktop demo captured","w")]}]},
- {n:9,title:"P2 · Sources + Version Store",obj:"Regulatory corpus: 3 APIs + 1 defiant no-API scrape. Every document revision kept forever.",gate:"Show the stored version history of a regulation that actually changed.",days:[
-  {l:"Day 1 — Design Only (NO CODE)",t:[t("P2 architecture + versioning model","d"),t("Reuse map: what carries over from P1","d")]},
-  {l:"Day 2 — Federal Register",t:[t("Federal Register API ingestion","b")]},
-  {l:"Day 3 — EU + UK",t:[t("EUR-Lex ingestion","b"),t("legislation.gov.uk ingestion","b")]},
-  {l:"Day 4 — The Hard Scrape",t:[t("Scrape a no-API regulator (FCA/gazette)","b")]},
-  {l:"Day 5 — Version Store",t:[t("Content-hash version store, keep all revisions","b")]},
-  {l:"Day 6 — Prove It",t:[t("Capture a real changed regulation, 2 versions","w"),t("ADR: versioning design","d")]},
-  {l:"Day 7 — Gate Day",t:[t("Demo version history for changed reg","w"),t("✅ GATE: versioning proven","w")]}]},
- {n:10,title:"P2 · Semantic Diff Engine",obj:"CDC for unstructured documents: meaningful change vs cosmetic edit, classified and measured.",gate:"20 hand-labeled test diffs — what is your classifier's accuracy?",days:[
-  {l:"Day 1 — Taxonomy",t:[t("Define meaningful-vs-cosmetic taxonomy","d")]},
-  {l:"Day 2 — Diffing",t:[t("Text diff + section alignment","b")]},
-  {l:"Day 3 — Classifier",t:[t("LLM diff-significance classifier, structured output","b")]},
-  {l:"Day 4 — Truth Set",t:[t("Hand-label 20 test diffs","b")]},
-  {l:"Day 5 — Measure",t:[t("Accuracy on test diffs, tune","w")]},
-  {l:"Day 6 — Route Cheap",t:[t("Cheap-model triage routing; $/1,000 docs","b"),t("ADR: diff engine design","d")]},
-  {l:"Day 7 — Gate Day",t:[t("Accuracy recorded in README","w"),t("✅ GATE: diff classifier measured","w")]}]},
- {n:11,title:"P2 · Cited RAG + Impact Briefs",obj:"Every claim links to exact passage, document, and version. Citation accuracy is a measured metric.",gate:"Citation accuracy ≥95% on your 30-question eval — show the number.",days:[
-  {l:"Day 1 — Index",t:[t("Chunk + index versioned corpus","b")]},
-  {l:"Day 2 — Citations",t:[t("Citation format: passage+doc+version","b")]},
-  {l:"Day 3 — Impact Agent",t:[t("ImpactBrief schema + analyst agent","b")]},
-  {l:"Day 4 — Eval Set",t:[t("30-question citation-accuracy eval set","b")]},
-  {l:"Day 5 — Measure",t:[t("Run eval, fix citation failures","w")]},
-  {l:"Day 6 — Multi-Agent",t:[t("Source monitors → analyst supervisor pattern","b"),t("Write: when multi-agent is WRONG","d")]},
-  {l:"Day 7 — Gate Day",t:[t("Citation accuracy documented","w"),t("✅ GATE: ≥95% or fix plan written","w")]}]},
- {n:12,title:"P2 · Deploy, Guardrails, Alerts",obj:"Azure OpenAI deployment with guardrails, full audit trail, subscription profiles, HITL alerts. P2 ships.",gate:"Does every single agent decision have an audit trail entry?",days:[
-  {l:"Day 1 — Deploy",t:[t("Agent layer on Azure OpenAI","b")]},
+  {l:"Day 4 — Relationships",t:[t("Officer relationships with type + provenance + dates","b"),t("Never assert 'ownership' — label only what the source supports","d")]},
+  {l:"Day 5 — Measure Separately",t:[t("Candidate coverage measured separately from end-to-end matching","w"),t("Relationship report generated for a real supplier","w")]},
+  {l:"Day 6 — UI Iteration",t:[t("UI iteration driven by your own review friction","b"),t("First external walkthrough held — notes captured","d")]},
+  {l:"Day 7 — Gate Day",t:[t("Relationship report demo with provenance shown","w"),t("✅ GATE: relationships + external walkthrough done","w")]}]},
+ {n:6,title:"P1 · Gold Marts + Frozen Holdout",obj:"Award-share and buyer-concentration marts (never 'win rate'). A split-by-entity holdout frozen before tuning. One scheduled pipeline with alerting.",gate:"What does your matcher score on the frozen split-by-entity holdout — and does the schedule alert on failure?",days:[
+  {l:"Day 1 — Gold Marts",t:[t("Award-share + awarded-value marts (never 'win rate')","b"),t("Buyer-concentration mart + 10 gold-layer dbt tests","b")]},
+  {l:"Day 2 — Frozen Holdout",t:[t("Split-by-entity holdout, frozen before any tuning","b"),t("ADR: why split-by-entity, not a random split","d")]},
+  {l:"Day 3 — Search",t:[t("Buyer/supplier search over the gold marts","b"),t("Source links on every single result","b")]},
+  {l:"Day 4 — Eval Set",t:[t("20 query/expected-record pairs from real questions","b"),t("Measure retrieval on the frozen set, record it","w")]},
+  {l:"Day 5 — Schedule",t:[t("One scheduled pipeline: retries, backfills, dependencies","b"),t("Failure alerting wired + deliberately triggered","w")]},
+  {l:"Day 6 — Re-measure",t:[t("Re-run the holdout after tuning — report honestly","w"),t("Document retrieval + eval architecture","d")]},
+  {l:"Day 7 — Gate Day",t:[t("Frozen-holdout numbers in README","w"),t("✅ GATE: holdout measured + schedule alerting","w")]}]},
+ {n:7,title:"P1 · Bounded Workflow + Guardrails",obj:"Deterministic workflow + one bounded LLM call first — LangGraph only if it earns it. Durable human approval, semantic/source validation, injection tested.",gate:"Answer all 6 Hard Questions aloud — no code, no notes.",hq:["What business problem does this solve, and who pays?","How does data flow from source to output?","How do you know outputs are trustworthy?","What fails first under load/bad data — and recovery?","What would you charge for this, and why?","What changed for someone who actually used it?"],days:[
+  {l:"Day 1 — Design on Paper",t:[t("Draw the deterministic workflow + the one bounded LLM call","d"),t("Define tool schemas + the human approval point","d")]},
+  {l:"Day 2 — Tools",t:[t("Implement search / score / relationship tools","b")]},
+  {l:"Day 3 — Structured Output",t:[t("Pydantic BidBrief schema","b"),t("Semantic + source validation: valid JSON can still be false","w")]},
+  {l:"Day 4 — Durable HITL",t:[t("Approval checkpoint that survives a restart","b"),t("Test approve AND reject paths after a crash","w")]},
+  {l:"Day 5 — Observability",t:[t("Traces on 20 runs; bounded retries + cost caps","b"),t("Record cost + latency distribution per run","w")]},
+  {l:"Day 6 — Harden",t:[t("LangGraph only if the deterministic version demonstrably fails","b"),t("Red-team: prompt injection via a hostile scraped doc","w")]},
+  {l:"Day 7 — Gate Day",t:[t("6 Hard Questions out loud","w"),t("✅ GATE: all 6 passed","w")]}]},
+ {n:8,title:"P1 · Fabric Slice + Eval CI",obj:"One bounded P1 slice deployed on Fabric — secured, monitored, teardown-listed. Eval regression gate in CI. MCP only if it earns its place. P1 ships.",gate:"Is one slice running on Fabric with auth, monitoring and a teardown list — and does CI fail on degraded evals?",days:[
+  {l:"Day 1 — MCP Decision",t:[t("Decide: does one Python MCP server earn its place? Write it down","d"),t("If yes — spec the tools with full schemas","d")]},
+  {l:"Day 2 — Build or Skip",t:[t("Python MCP server (one) — or skip and record why","b")]},
+  {l:"Day 3 — Verify",t:[t("MCP Inspector tests pass (or interface smoke tests)","w"),t("Auth + least-privilege access on every tool","b")]},
+  {l:"Day 4 — Fabric Slice",t:[t("Deploy one bounded P1 slice to Fabric","b"),t("Secrets, monitoring + a written teardown list","b")]},
+  {l:"Day 5 — Regression Gate",t:[t("Eval runner in GitHub Actions","b"),t("CI fails on degraded eval — verify it blocks","w")]},
+  {l:"Day 6 — Ship It",t:[t("Loom walkthrough of P1","d"),t("README + ADR polish; confirm Fabric trial days left","d")]},
+  {l:"Day 7 — Gate Day",t:[t("Live end-to-end demo from the interface","w"),t("✅ GATE: Fabric slice secured + eval CI green","w")]}]},
+ {n:9,title:"P2 · Access, Corpus, Version Store",obj:"One practice area, a bounded corpus described honestly — docket entries; the corpus I processed. Own API access verified before a line of code.",gate:"Show the stored version history of a filing that actually changed — and state your corpus size honestly.",days:[
+  {l:"Day 1 — Access + Design (NO CODE)",t:[t("Verify MY CourtListener/RECAP API access tier + costs","r"),t("P2 architecture + versioning model; reuse ledger from P1","d")]},
+  {l:"Day 2 — Practice Area",t:[t("Pick ONE practice area + one concrete use case","d")]},
+  {l:"Day 3 — Ingestion",t:[t("RECAP docket + filing ingestion for the bounded corpus","b"),t("Differentiate from CourtListener's own MCP server — the workflow is the product","d")]},
+  {l:"Day 4 — Reviewer",t:[t("Identify one domain reviewer + their acceptance rubric","r")]},
+  {l:"Day 5 — Version Store",t:[t("Content-hash version store, keep every revision","b")]},
+  {l:"Day 6 — Prove It",t:[t("Capture a filing that changed, 2 versions retained","w"),t("ADR: versioning + corpus-boundary design","d")]},
+  {l:"Day 7 — Gate Day",t:[t("Demo version history; describe corpus as the filings I processed","w"),t("✅ GATE: own access verified + versioning proven","w")]}]},
+ {n:10,title:"P2 · Selection & Extraction",obj:"Meaningful change vs cosmetic edit on filings, classified and measured. Incremental monitoring timed from RECAP-appearance, not from your cron.",gate:"20 hand-labeled test diffs — what is your classifier's accuracy, and what is your lag from RECAP appearance?",days:[
+  {l:"Day 1 — Taxonomy",t:[t("Define meaningful-vs-cosmetic taxonomy for filings","d")]},
+  {l:"Day 2 — Extraction",t:[t("Filing text extraction + section alignment","b")]},
+  {l:"Day 3 — Classifier",t:[t("Significance classifier with structured output","b")]},
+  {l:"Day 4 — Truth Set",t:[t("Hand-label 20 test diffs to written rules","b")]},
+  {l:"Day 5 — Measure",t:[t("Accuracy on the test diffs, tune, re-measure","w")]},
+  {l:"Day 6 — Monitoring Lag",t:[t("Measure incremental lag from RECAP-appearance time","w"),t("ADR: selection + extraction design","d")]},
+  {l:"Day 7 — Gate Day",t:[t("Accuracy + monitoring lag recorded in README","w"),t("✅ GATE: classifier and lag measured","w")]}]},
+ {n:11,title:"P2 · Cited FilingBrief",obj:"Every claim links to exact passage, document and version. Claim-support, locator-correctness, coverage and abstention reported separately.",gate:"Report claim-support, locator-correctness, coverage and abstention — separately, with the pilot caveat stated.",days:[
+  {l:"Day 1 — Index",t:[t("Chunk + index the versioned filing corpus","b")]},
+  {l:"Day 2 — Citations",t:[t("Citation format: passage + document + version","b")]},
+  {l:"Day 3 — Brief Workflow",t:[t("FilingBrief schema + analyst workflow","b")]},
+  {l:"Day 4 — Eval Set",t:[t("30-question eval set — treat it as a pilot diagnostic","b")]},
+  {l:"Day 5 — Measure",t:[t("Report claim-support / locator / coverage / abstention separately","w")]},
+  {l:"Day 6 — Grow the Set",t:[t("Grow a held-out set from real failures","b"),t("Write: what a ~83–99% interval does to a '95% accurate' claim","d")]},
+  {l:"Day 7 — Gate Day",t:[t("Four metrics documented with the pilot caveat","w"),t("✅ GATE: citation metrics reported separately","w")]}]},
+ {n:12,title:"P2 · Review, Audit, Ship",obj:"Durable human review, an audit trail on every decision, and one domain reviewer's acceptance on record. P2 ships narrow and honest.",gate:"Does every agent decision have an audit entry — and did your domain reviewer accept the output?",days:[
+  {l:"Day 1 — Deploy",t:[t("Deploy the workflow with auth + least-privilege access","b")]},
   {l:"Day 2 — Guardrails",t:[t("Off-domain guardrail + trigger screenshot","b")]},
   {l:"Day 3 — Audit",t:[t("Audit trail on every decision","b")]},
-  {l:"Day 4 — Subscriptions",t:[t("Company profiles + HITL alert gate","b")]},
-  {l:"Day 5 — End to End",t:[t("Change → diff → brief → approve → alert","w")]},
-  {l:"Day 6 — Ship It",t:[t("Loom + README + deployment ADR","d")]},
-  {l:"Day 7 — Gate Day",t:[t("Pull 5 runs, verify 5 audit entries","w"),t("✅ GATE: audit trail complete","w")]}]},
- {n:13,title:"P3 · Live AIS Streaming",obj:"Real ship positions from a free websocket firehose into Spark Structured Streaming. Watermarks or it doesn't count.",gate:"Does your late-data test pass — and can you explain watermarking to a PM?",days:[
-  {l:"Day 1 — Firehose",t:[t("aisstream.io websocket ingester","b"),t("1-hour capture verified","w")]},
-  {l:"Day 2 — Event Hubs",t:[t("Producer → Event Hubs","b"),t("24h run in tmux on VPS","b")]},
-  {l:"Day 3 — Spark Bronze",t:[t("Structured Streaming micro-batches","b")]},
-  {l:"Day 4 — Watermarks",t:[t("Watermarking + deliberate late-data test","w")]},
-  {l:"Day 5 — Geospatial",t:[t("H3 hex bucketing in silver","b")]},
-  {l:"Day 6 — Explain",t:[t("Plain-English watermark explanation","d")]},
-  {l:"Day 7 — Gate Day",t:[t("Late-data test demo","w"),t("✅ GATE: watermarking proven + explained","w")]}]},
- {n:14,title:"P3 · Congestion Index + Incident Agent",obj:"Port congestion gold metrics, anomaly detection, AI incident reports, live dashboard. Hard 2-week scope cap.",gate:"Full live demo: ship pings → anomaly → agent report → alert. Scope respected?",days:[
-  {l:"Day 1 — Gold Metrics",t:[t("Congestion index vs 7-day baseline","b")]},
-  {l:"Day 2 — Anomaly",t:[t("2-SD anomaly rule + simulated surge","b")]},
-  {l:"Day 3 — Incident Agent",t:[t("IncidentReport agent w/ hypothesis","b")]},
-  {l:"Day 4 — Alerts",t:[t("Alert channel end-to-end test","w")]},
-  {l:"Day 5 — Dashboard",t:[t("Live congestion dashboard","b")]},
-  {l:"Day 6 — Ship It",t:[t("Demo clip + README + 2 ADRs","d")]},
-  {l:"Day 7 — Gate Day",t:[t("Full live demo run","w"),t("✅ GATE: end-to-end live, scope held","w")]}]},
- {n:15,title:"TS Deep 1 · MCP Server Port",obj:"Same tools, second language. Port the P1 MCP server to TypeScript — perfect learning transfer.",gate:"Claude Desktop uses your TS server — and you can explain every line.",days:[
-  {l:"Day 1 — Toolchain",t:[t("pnpm + strict tsconfig + vitest, no template","b")]},
-  {l:"Day 2 — Port 1–2",t:[t("Tools 1–2 on TS MCP SDK","b")]},
-  {l:"Day 3 — Port 3 + Tests",t:[t("Tool 3 + vitest coverage","b")]},
-  {l:"Day 4 — Deploy",t:[t("Auth + deploy TS server","b")]},
-  {l:"Day 5 — Prove",t:[t("Claude Desktop on TS server — screenshot","w")]},
-  {l:"Day 6 — Reflect",t:[t("Write '10 TS idioms I learned'","d")]},
-  {l:"Day 7 — Gate Day",t:[t("Line-by-line explain-aloud pass","w"),t("✅ GATE: TS server live + understood","w")]}]},
- {n:16,title:"TS Deep 2 · Graph Explorer UI",obj:"Your platform gets a face: Next.js vendor-graph explorer on Vercel. Demo link forever.",gate:"Live URL: search tenders, view ownership graph, trigger an agent brief.",days:[
-  {l:"Day 1 — Scaffold",t:[t("Next.js scaffold + page plan","b"),t("Timebox styling — 1 day max","d")]},
-  {l:"Day 2 — Search",t:[t("Tender search UI on your API","b")]},
-  {l:"Day 3 — Graph View",t:[t("Ownership graph visualization","b")]},
-  {l:"Day 4 — Agent Hook",t:[t("Trigger bid brief from the UI","b")]},
-  {l:"Day 5 — Deploy",t:[t("Vercel deploy — live URL","w")]},
+  {l:"Day 4 — Durable Review",t:[t("Human review queue that survives a restart","b")]},
+  {l:"Day 5 — End to End",t:[t("New filing → selection → brief → review → alert","w")]},
+  {l:"Day 6 — Ship It",t:[t("Reviewer acceptance recorded + Loom + README + ADR","d")]},
+  {l:"Day 7 — Gate Day",t:[t("Pull 5 runs, verify 5 audit entries","w"),t("✅ GATE: audit complete + reviewer accepted","w")]}]},
+ {n:13,title:"Operate & Harden I",obj:"Both systems run on schedule. Defects come from logs, not imagination. Restart and replay tested, cost tracked.",gate:"Two weeks of scheduled-run logs with repairs documented?",days:[
+  {l:"Day 1 — Schedules On",t:[t("Both systems running on schedule, alerting live","b"),t("First week of log capture verified","w")]},
+  {l:"Day 2 — Read the Logs",t:[t("Triage defects from real logs — fix the top 2","b"),t("Exam study: DP-700 ingestion & transformation","r")]},
+  {l:"Day 3 — Restart Tests",t:[t("Kill a run mid-flight; verify restart from checkpoint","w")]},
+  {l:"Day 4 — Replay",t:[t("Replay/backfill a window; verify no double-counting","w")]},
+  {l:"Day 5 — Cost Tracking",t:[t("Cost per scheduled run tracked + capped","b")]},
+  {l:"Day 6 — Study",t:[t("Exam study: lakehouse/warehouse/eventhouse decisions","r")]},
+  {l:"Day 7 — Gate Day",t:[t("Show a week of logs with the repairs documented","w"),t("✅ GATE: scheduled runs + repairs logged","w")]}]},
+ {n:14,title:"Operate & Harden II",obj:"Dependency failures on purpose. Recovery walked through and recorded. Holiday flex is planned, not improvised.",gate:"Recovery walkthrough recorded?",days:[
+  {l:"Day 1 — Break Dependencies",t:[t("Dependency-failure drill: source down, credentials expired","w")]},
+  {l:"Day 2 — Recover",t:[t("Recover from the drill; write down what actually failed","d")]},
+  {l:"Day 3 — Second Week of Logs",t:[t("Fix the next defects from logs; note repair time","b")]},
+  {l:"Day 4 — Handover",t:[t("Record the recovery / handover walkthrough","d")]},
+  {l:"Day 5 — Cost + Teardown",t:[t("Review cost distribution; run one teardown checklist","w")]},
+  {l:"Day 6 — Study + Flex",t:[t("Exam study; plan holiday flex — protect the restart point","r")]},
+  {l:"Day 7 — Gate Day",t:[t("Play back the recovery walkthrough","w"),t("✅ GATE: recovery recorded, two weeks of logs","w")]}]},
+ {n:15,title:"JS Runtime Fundamentals",obj:"Promises, async errors, modules, fetch + runtime validation — learned by implementing small changes, not by reading. The TS MCP port is dropped.",gate:"Can you debug a JS async failure independently, with no generated code?",days:[
+  {l:"Day 1 — Toolchain",t:[t("pnpm + strict tsconfig + vitest from scratch, no template","b")]},
+  {l:"Day 2 — Promises",t:[t("Implement one small change using promises + async/await","b")]},
+  {l:"Day 3 — Async Errors",t:[t("Async error handling: make failures visible, then fix them","b")]},
+  {l:"Day 4 — Modules + Fetch",t:[t("Modules + fetch with runtime validation on responses","b")]},
+  {l:"Day 5 — Debug Solo",t:[t("45 min independent debugging — no generated code","w")]},
+  {l:"Day 6 — Explain & Modify",t:[t("Explain-and-modify exercise on your own code, no script","w")]},
+  {l:"Day 7 — Gate Day",t:[t("Debug a planted async bug, out loud","w"),t("✅ GATE: independent JS debugging proven","w")]}]},
+ {n:16,title:"P1 Interface · Polish & Deploy",obj:"The crude Week-4 UI becomes something you can hand someone: search, results, source detail, review controls — in TypeScript, deployed.",gate:"Live URL: search, open a source, accept/reject a match — and you can explain every line.",days:[
+  {l:"Day 1 — Audit the UI",t:[t("List what the Week-4 UI gets wrong for a real user","d"),t("Timebox styling — 1 day max","d")]},
+  {l:"Day 2 — Search",t:[t("Improve tender/supplier search in TypeScript","b")]},
+  {l:"Day 3 — Source Detail",t:[t("Source detail view with provenance and dates","b")]},
+  {l:"Day 4 — Review Controls",t:[t("Accept/reject review controls wired to the queue","b")]},
+  {l:"Day 5 — Deploy",t:[t("Deploy — live URL, auth on anything non-public","w")]},
   {l:"Day 6 — Record",t:[t("Demo video of the full flow","d")]},
-  {l:"Day 7 — Gate Day",t:[t("Live URL demo run","w"),t("✅ GATE: UI live with agent trigger","w")]}]},
- {n:17,title:"Market Launch",obj:"Stop building, start converting. Gigs live, Looms attached, outreach sent, portfolio polished.",gate:"3 gigs live with videos + 10 outreach messages sent?",days:[
-  {l:"Day 1 — Repo Polish",t:[t("READMEs P1–P3 + clean-clone check","w")]},
-  {l:"Day 2 — Looms",t:[t("Loom walkthrough per project","d")]},
+  {l:"Day 7 — Gate Day",t:[t("Line-by-line explain-aloud pass on the interface","w"),t("✅ GATE: interface live + understood","w")]}]},
+ {n:17,title:"Market Conversion",obj:"Stop building, start converting. Gigs live, Looms attached, outreach sent, case studies polished.",gate:"3 gigs live with videos + 10 outreach messages sent?",days:[
+  {l:"Day 1 — Repo Polish",t:[t("READMEs P1–P2 + clean-clone check","w")]},
+  {l:"Day 2 — Looms",t:[t("Loom walkthrough per system","d")]},
   {l:"Day 3 — Gigs",t:[t("3 Fiverr gigs live with pricing tiers","b")]},
   {l:"Day 4 — Profiles",t:[t("GitHub profile README + portfolio page","d")]},
   {l:"Day 5 — Outreach",t:[t("10 problem-first outreach messages","b")]},
   {l:"Day 6 — Recap",t:[t("Publish 18-week recap thread","b")]},
   {l:"Day 7 — Gate Day",t:[t("Audit: gigs, videos, outreach all live","w"),t("✅ GATE: launch complete","w")]}]},
- {n:18,title:"Certification + Rate Raise",obj:"DP-750 sat or scheduled, DP-600 booked, prices up, retro written. The sprint ends with receipts.",gate:"Cert done/scheduled — and is your rate higher than Week 1?",days:[
-  {l:"Day 1 — Study",t:[t("Workspaces + Delta Lake + flashcards","r")]},
-  {l:"Day 2 — Study",t:[t("PySpark + Unity Catalog","r")]},
-  {l:"Day 3 — Study",t:[t("Pipelines, monitoring, security","r")]},
-  {l:"Day 4 — Practice",t:[t("Practice exam, drill weak areas","w")]},
-  {l:"Day 5 — Exam",t:[t("Sit DP-750 (or schedule)","b"),t("Book DP-600 for +3–4 weeks","b")]},
-  {l:"Day 6 — Cash In",t:[t("Badges on LinkedIn + Upwork","b"),t("Raise gig prices 30%","b")]},
-  {l:"Day 7 — Gate Day",t:[t("Write the 18-week retrospective","d"),t("✅ GATE: certified + rate raised","w")]}]}
+ {n:18,title:"Certification + Rate Raise",obj:"DP-700 sat or scheduled — booked only when practice scores are stable. Rate reflects the work. The sprint ends with receipts.",gate:"Cert sat or a documented gap list — and is your effective paid rate higher than Week 1?",days:[
+  {l:"Day 1 — Study",t:[t("DP-700: ingest & transform (pipelines, dataflows, notebooks)","r")]},
+  {l:"Day 2 — Study",t:[t("DP-700: lakehouse/warehouse/eventhouse + Delta medallion","r")]},
+  {l:"Day 3 — Study",t:[t("DP-700: security, governance, monitoring","r")]},
+  {l:"Day 4 — Practice",t:[t("Official practice assessment; explain every missed question","w")]},
+  {l:"Day 5 — Exam",t:[t("Sit DP-700 — book only when practice scores are stable","b"),t("If not stable: write the gap list and keep studying","d")]},
+  {l:"Day 6 — Cash In",t:[t("Badge on LinkedIn + Upwork when earned","b"),t("Raise gig prices; compute your effective paid rate","b")]},
+  {l:"Day 7 — Gate Day",t:[t("Write the 18-week retrospective","d"),t("✅ GATE: cert sat or gaps documented, rate raised","w")]}]}
 ];
 /* Content Engine — 3 posts/week (Mon/Wed/Fri), always from that week's build */
 const CONTENT={
@@ -376,53 +376,53 @@ const CONTENT={
  2:[["I broke my own pipeline on purpose","If your alert doesn't fire at 2am, you don't have a pipeline — you have a script."],
     ["The 5 dbt tests I always write first","Cheapest insurance in data engineering. Show the actual test code."],
     ["Idempotency: run it twice, nothing changes","The most underrated property of a serious pipeline. Coffee machine analogy."]],
- 3:[["3 government tender APIs, 3 flavors of pain","Field notes from ingesting TED + SAM.gov: pagination, rate limits, schema chaos."],
+ 3:[["One tender API, three release stages","Find a Tender on the correct OCDS grain: why (ocid, release_id) is the historical key, not ocid."],
     ["Bronze layers stay raw. Fight me.","Why I never clean at ingestion. The trade-off in one diagram."],
     ["Architecture before code","I drew the whole system and found 3 failure points before writing a line."]],
  4:[["'ACME Ltd' vs 'Acme Limited' vs 'ACME LTD.'","Welcome to entity resolution hell — the problem every tutorial skips."],
-    ["I hand-labeled 200 vendor pairs","Boring work, senior signal: my matcher now has a real precision score."],
-    ["Fuzzy matching is where tutorials end","And where real data engineering starts. Show a genuinely hard match."]],
- 5:[["I linked government contractors to their real owners","Companies House PSC data is free and wild. Show one anonymized ownership chain."],
+    ["I hand-labeled 200 pairs — including the unknowns","Written rules, hard negatives, and a class for 'not applicable'. Boring work, senior signal."],
+    ["My matcher shipped with a UI on day one","Crude search + accept/reject. The review queue IS the interface."]],
+ 5:[["I linked public suppliers to their officers","Companies House PSC data is free and wild. Relationship type, provenance, dates — never 'ownership'."],
     ["LLM as adjudicator, not oracle","Confidence-scored entity matching with a human queue. Architecture inside."],
-    ["I screened 5,000 vendors against OpenSanctions","The pipeline, the matches, and what surprised me."]],
- 6:[["Hybrid beat pure vector by X points","On MY eval set, on MY data. Measure, don't vibe. Numbers inside."],
-    ["I built the eval set BEFORE the retrieval system","Eval-first development for RAG. Here's the 20-query truth set."],
-    ["A reranker bought me X% recall","Cross-encoder on top of hybrid retrieval — measured lift, real cost."]],
- 7:[["My agent asks a human before acting","HITL is a feature, not a weakness. Show the approval gate running."],
-    ["Structured outputs or it didn't happen","Why my agent literally cannot return free text. Schema + retry pattern."],
-    ["I fed my own agent hostile text","Prompt-injection red-teaming an agent that reads scraped web data."]],
- 8:[["Claude can now search live government tenders","I shipped an MCP server. Demo screenshot + architecture."],
-    ["MCP is the USB port of AI","What building a production MCP server actually involves."],
-    ["My CI fails if agent recall drops below 0.7","Regression gates for AI systems. GitHub Actions config inside."]],
- 9:[["Regulations change quietly. I'm catching it.","Announcing the regulatory change intelligence build. The problem, the stakes."],
-    ["Scraping a regulator with no API","The extraction patterns that survive hostile HTML."],
-    ["Versioning documents like code","Git-thinking applied to laws. Content hashes, immutable history."]],
- 10:[["Semantic diffing: typo fix vs new obligation","Teaching a pipeline to tell the difference. 20 labeled diffs, one accuracy score."],
-    ["CDC for unstructured documents","Nobody talks about change-data-capture for text. Here's my design."],
+    ["I watched someone else use my tool","First external walkthrough. What they clicked that I never would have."]],
+ 6:[["Award share is not win rate","Award data has no bid denominator. The metric-language mistake I made, and fixed."],
+    ["I froze my holdout before I tuned anything","Split-by-entity, not a random split. Here's exactly why random leaks."],
+    ["My pipeline pages me now","One scheduler, learned deeply: retries, backfills, dependencies, alerting."]],
+ 7:[["I tried the deterministic version first","A workflow plus one bounded LLM call beat the agent. When frameworks earn their place."],
+    ["Valid JSON can still be false","Structured output is not validation. The semantic and source checks I added."],
+    ["I fed my own workflow hostile text","Prompt-injection red-teaming something that reads scraped documents."]],
+ 8:[["One bounded slice on Fabric — secured, then torn down","Short deployment windows, auth, monitoring, and a written teardown list."],
+    ["My CI fails if the evals degrade","Regression gates for AI systems. GitHub Actions config inside."],
+    ["I asked whether I even needed an MCP server","Sometimes the answer is no. How I decided, and what I shipped instead."]],
+ 9:[["I verified my own API access before writing code","A client's access doesn't transfer to you. The boring check that saved the project."],
+    ["Bounded corpus, honest numbers","I process docket entries — not 'a 500-million-document archive'. Why the wording matters."],
+    ["Versioning documents like code","Git-thinking applied to court filings. Content hashes, immutable history."]],
+ 10:[["Typo fix vs new obligation","Teaching a pipeline to tell the difference on legal filings. 20 labeled diffs, one accuracy score."],
+    ["I measure lag from the moment it appears","Monitoring latency timed from RECAP appearance, not from my cron schedule."],
     ["Cheap model triage, expensive model reasoning","My routing setup and the $/1,000 documents it saves."]],
- 11:[["An agent citing the wrong clause is worse than no agent","Why I measure citation accuracy as a first-class metric."],
-    ["Every claim links to passage + document + version","Compliance-grade RAG architecture, drawn out."],
-    ["95% citation accuracy — here's the eval","30 questions, hand-verified answers, the failures that taught me most."]],
+ 11:[["A brief citing the wrong filing is worse than no brief","Why claim-support and locator-correctness are two separate metrics."],
+    ["Coverage and abstention belong in the report","The two numbers everyone leaves out of their RAG evals."],
+    ["30 questions is a pilot, not a proof","What a ~83–99% confidence interval does to your '95% accurate' claim."]],
  12:[["Guardrails vs system prompts","One is a hope, the other is a control. Screenshot of a guardrail firing."],
-    ["Every agent decision leaves an audit trail","What compliance-grade AI actually requires."],
-    ["Deploying agents on Azure OpenAI","What changes vs calling the raw API. Enterprise patterns."]],
- 13:[["I'm streaming live positions of every ship on Earth","Free AIS firehose + Spark. Map screenshot mandatory."],
-    ["Watermarking: surviving late data without eating RAM","The streaming concept everyone gets wrong, explained plainly."],
-    ["First 48 hours with Event Hubs + Structured Streaming","Honest field notes, including what broke."]],
- 14:[["A live port congestion index from raw ship pings","Full architecture: websocket → Spark → H3 → anomaly → AI incident report."],
-    ["My anomaly detector pages an AI agent","The agent writes the incident report with a root-cause hypothesis."],
-    ["Hexagons are the answer","H3 geospatial bucketing in 3 minutes. Visual post."]],
- 15:[["I ported my Python MCP server to TypeScript","Same tools, second language — the perfect way to actually learn."],
-    ["Python dev learning TypeScript in the AI era","Read fluently, review everything, build occasionally. My system."],
-    ["What TS's type system taught me about my Python","Cross-language lessons. Concrete before/after."]],
- 16:[["My data platform has a face now","Next.js explorer over the vendor ownership graph. Demo video."],
-    ["The last 10% that doubles perceived value","Why data engineers should ship one UI. Repo → product."],
-    ["Zero to deployed on Vercel in a day","As a Python-first dev. What surprised me."]],
- 17:[["18 weeks ago I was a script writer","The full portfolio reveal: 3 systems, 2 languages, live demos. Recap thread."],
-    ["How I package a $2,500 AI agent gig","Real deliverables list. Why 'agent + evals + HITL' beats 'chatbot'."],
+    ["Human review that survives a crash","Durable approval queues. What 'HITL' actually means when the process dies."],
+    ["A domain reviewer graded my output","The acceptance rubric, the failures, and what I changed because of them."]],
+ 13:[["Week one of just operating","No new features. Scheduled runs, real logs, and the defects they surfaced."],
+    ["I killed my own pipeline mid-run","Restart-from-checkpoint and replay tests. What actually broke."],
+    ["What a scheduled run costs me","Cost per run, tracked and capped. The number nobody posts."]],
+ 14:[["I unplugged my own dependencies","Source down, credentials expired. The failure drill and the repair notes."],
+    ["Recording the recovery walkthrough","If I vanished, could someone else run this? I tested it, on camera."],
+    ["Two weeks of logs and repairs","The evidence that a system is operated, not merely built."]],
+ 15:[["Learning JS by changing things, not reading things","Promises, async errors, modules — through small implemented changes."],
+    ["I debugged async JS with no generated code","45 minutes, alone. What that exposed about what I actually knew."],
+    ["Reading fluency is not proficiency","Why I dropped the TypeScript MCP port and did this instead."]],
+ 16:[["My data platform has a face now","Search, source detail, accept/reject — the review queue people can actually use."],
+    ["The last 10% that doubles perceived value","Why data engineers should ship one interface. Repo → product."],
+    ["Zero to deployed in a day","As a Python-first dev. What surprised me about the TS toolchain."]],
+ 17:[["18 weeks ago I was a script writer","The full reveal: two operated systems, live demos, honest numbers. Recap thread."],
+    ["How I package an AI workflow engagement","Real deliverables list. Why 'workflow + evals + human review' beats 'chatbot'."],
     ["The audit: the easiest service to sell","A written review, zero implementation risk. How I scoped mine."]],
- 18:[["I sat DP-750 today — honest prep breakdown","What the project work covered vs what needed study."],
-    ["The rate ladder: $25 → $85 → $120","What actually moved the needle at each step. Numbers."],
+ 18:[["I sat DP-700 today — honest prep breakdown","What the project work covered vs what needed real study."],
+    ["The rate ladder: what actually moved","Effective paid rate — collected revenue minus fees and rework, over all hours."],
     ["What I'd do differently","The 18-week retrospective. Honest failures included."]]
 };
 const DUE=["Mon","Wed","Fri"];
@@ -451,24 +451,24 @@ const CAMERA=[
 ];
 /* Developer Craft — one Friday drill per week, applied to that week's real project */
 const CRAFT=[
- {w:1,n:"Bash fundamentals",a:"Warm-up scraper",k:["Pipes, xargs, redirection mastered","Ingestion launcher as shell script","set -euo pipefail everywhere"]},
- {w:2,n:"jq + awk + sed",a:"Tender API responses",k:["Explore raw API dump entirely in shell","One jq one-liner you're proud of","Extract a CSV with awk"]},
- {w:3,n:"Git advanced",a:"P1 repo",k:["Interactive rebase a messy branch","git bisect a planted bug","Try worktrees for parallel work"]},
- {w:4,n:"Docker deep",a:"Ingestion service",k:["Multi-stage build","Image under 200MB","Healthcheck + compose file"]},
- {w:5,n:"GitHub Actions deep",a:"P1 CI",k:["Dependency caching added","Matrix build configured","CI time cut in half"]},
- {w:6,n:"cron vs systemd timers",a:"P1 ingestion",k:["Scraper as systemd service","journald logging reviewed","Restart policy tested"]},
- {w:7,n:"SSH + tmux",a:"Agent test runs",k:["Key auth + ~/.ssh/config aliases","SSH tunnel used for real","Long job survives disconnect in tmux"]},
- {w:8,n:"pytest advanced",a:"P1 dedup logic",k:["Fixtures + parametrize","Property-based test with Hypothesis","One bug found by Hypothesis"]},
- {w:9,n:"Makefiles",a:"All repos",k:["make setup/test/eval/docs everywhere","Tried just as alternative","README documents targets"]},
- {w:10,n:"Linux ops",a:"Spark jobs",k:["htop/iotop/ncdu fluency","Found a real bottleneck","Explained it in diary"]},
- {w:11,n:"Networking",a:"P2 alerts",k:["DNS + TLS handshake understood","curl -v debugging session","Webhook debugged end-to-end"]},
- {w:12,n:"Secrets hygiene",a:"All repos",k:["pre-commit hooks installed","gitleaks scan clean on all repos","Key rotation done once"]},
- {w:13,n:"Terraform basics",a:"MCP infra",k:["VPS + one Azure resource as code","terraform destroy + recreate works","State file understood"]},
- {w:14,n:"Python profiling",a:"AIS ingester",k:["cProfile + py-spy flamegraph","One hot path 2x faster","Flamegraph posted"]},
- {w:15,n:"TS toolchain",a:"TS MCP server",k:["pnpm + strict tsconfig from scratch","esbuild bundling","vitest suite running"]},
- {w:16,n:"Nginx + TLS",a:"MCP deployment",k:["Reverse proxy in front of MCP","certbot TLS working","Rate limiting configured"]},
- {w:17,n:"Prometheus + Grafana",a:"Everything",k:["Both running on VPS","Pipeline + agent metrics scraped","One unified dashboard"]},
- {w:18,n:"Postgres admin",a:"P1 serving DB",k:["Index added, EXPLAIN ANALYZE before/after","pg_dump backup + restore drill","Connection pooling understood"]}
+ {w:1,n:"Bash fundamentals (required)",a:"Warm-up scraper",k:["Pipes, xargs, redirection mastered","Ingestion launcher as shell script","set -euo pipefail everywhere"]},
+ {w:2,n:"jq + awk + sed (required)",a:"Tender API responses",k:["Explore raw API dump entirely in shell","One jq one-liner you're proud of","Extract a CSV with awk"]},
+ {w:3,n:"Git advanced (required)",a:"P1 repo",k:["Interactive rebase a messy branch","git bisect a planted bug","Try worktrees for parallel work"]},
+ {w:4,n:"Docker deep (required)",a:"Ingestion service",k:["Multi-stage build","Image under 200MB","Healthcheck + compose file"]},
+ {w:5,n:"GitHub Actions deep (required)",a:"P1 CI",k:["Dependency caching added","Matrix build configured","CI time cut in half"]},
+ {w:6,n:"cron vs systemd timers (optional)",a:"P1 ingestion",k:["Scraper as systemd service","journald logging reviewed","Restart policy tested"]},
+ {w:7,n:"SSH + tmux (optional)",a:"Agent test runs",k:["Key auth + ~/.ssh/config aliases","SSH tunnel used for real","Long job survives disconnect in tmux"]},
+ {w:8,n:"pytest advanced (optional)",a:"P1 dedup logic",k:["Fixtures + parametrize","Property-based test with Hypothesis","One bug found by Hypothesis"]},
+ {w:9,n:"Makefiles (optional)",a:"All repos",k:["make setup/test/eval/docs everywhere","Tried just as alternative","README documents targets"]},
+ {w:10,n:"Linux ops (optional)",a:"Spark jobs",k:["htop/iotop/ncdu fluency","Found a real bottleneck","Explained it in diary"]},
+ {w:11,n:"Networking (optional)",a:"P2 alerts",k:["DNS + TLS handshake understood","curl -v debugging session","Webhook debugged end-to-end"]},
+ {w:12,n:"Secrets hygiene (required)",a:"All repos",k:["pre-commit hooks installed","gitleaks scan clean on all repos","Key rotation done once"]},
+ {w:13,n:"Terraform basics (optional)",a:"MCP infra",k:["VPS + one Azure resource as code","terraform destroy + recreate works","State file understood"]},
+ {w:14,n:"Python profiling (optional)",a:"AIS ingester",k:["cProfile + py-spy flamegraph","One hot path 2x faster","Flamegraph posted"]},
+ {w:15,n:"TS toolchain (optional)",a:"TS MCP server",k:["pnpm + strict tsconfig from scratch","esbuild bundling","vitest suite running"]},
+ {w:16,n:"Nginx + TLS (optional)",a:"MCP deployment",k:["Reverse proxy in front of MCP","certbot TLS working","Rate limiting configured"]},
+ {w:17,n:"Prometheus + Grafana (optional)",a:"Everything",k:["Both running on VPS","Pipeline + agent metrics scraped","One unified dashboard"]},
+ {w:18,n:"Postgres admin (optional)",a:"P1 serving DB",k:["Index added, EXPLAIN ANALYZE before/after","pg_dump backup + restore drill","Connection pooling understood"]}
 ];
 /* AI Engineering Spine v2 — 15 disciplines, 3 levels */
 const SPINE=[
@@ -477,7 +477,7 @@ const SPINE=[
  {n:"Structured outputs",p:"Schema-constrained generation + retry-on-invalid, everywhere."},
  {n:"Observability",p:"Traces, cost/latency per run, OpenTelemetry export to Grafana."},
  {n:"Guardrails & HITL",p:"Approval gates, scope guardrails, audit trails."},
- {n:"MCP engineering",p:"Servers in Python AND TypeScript. Auth, tools vs resources, deployment."},
+ {n:"MCP engineering",p:"One Python server, if it earns its place. Auth, tools vs resources, deployment. (TS port dropped.)"},
  {n:"Agent state & memory",p:"Checkpointing, resumability. Scratchpad vs episodic vs semantic — design one for real."},
  {n:"GraphRAG / graph retrieval",p:"Retrieval that traverses the vendor graph. Compare vs plain RAG on evals."},
  {n:"Reranking",p:"Cross-encoder reranker + RRF over hybrid retrieval. Measure the lift."},
@@ -489,32 +489,32 @@ const SPINE=[
  {n:"Fine-tuning literacy",p:"When to tune vs prompt vs RAG. Distill the entity classifier; compare cost/quality."}
 ];
 const PROJECTS=[
- {id:"p1",title:"P1 · Contracts Intelligence + Vendor Graph",wr:"Weeks 3–8",stack:"Fabric · Azure Databricks · dbt · LangGraph · PydanticAI · MCP",
-  desc:"Tenders from TED/SAM.gov/Find a Tender, entity-resolved against Companies House + OpenSanctions. Who wins government contracts — and who owns them.",
-  del:["Architecture diagram BEFORE code","Bronze from 2+ tender sources (idempotent)","Silver dedup + normalization, dbt tests","Entity resolution v1 (deterministic) + 200 labeled pairs","Entity resolution v2 (LLM-adjudicated) — precision/recall measured","Companies House officers/PSC graph edges","OpenSanctions screening pipeline","Gold marts: buyer profiles, vendor win-rates","Hybrid retrieval (BM25+vector) — recall@5 measured","Reranker added — lift measured","LangGraph bid & risk agent + HITL gate","PydanticAI BidBrief structured output","LangSmith traces, 20+ runs, cost per run","Python MCP server deployed + Claude Desktop screenshot","Eval regression gate in GitHub Actions","3+ ADRs, README, Loom walkthrough"]},
- {id:"p2",title:"P2 · Regulatory Change Intelligence",wr:"Weeks 9–12",stack:"Fabric · Azure OpenAI · LangGraph · PydanticAI",
-  desc:"Federal Register, EUR-Lex, legislation.gov.uk + one scraped no-API regulator. Versioned corpus, semantic diffing, cited answers, HITL alerts.",
-  del:["Architecture diagram BEFORE code","Ingestion for 3 API sources + 1 scraped source","Document version store (every revision kept)","Semantic diff engine — meaningful vs cosmetic, tested on 20 diffs","Cited RAG — every claim links passage+doc+version","Citation-accuracy eval ≥95% measured","PydanticAI ImpactBrief structured output","Subscription profiles + HITL alert gate","Multi-agent: per-source monitors → analyst (supervisor/worker)","Azure OpenAI deployment + guardrails + audit trail","Guardrail trigger screenshot","2+ ADRs, README, Loom walkthrough"]},
- {id:"p3",title:"P3 · Maritime Traffic Intelligence",wr:"Weeks 13–14",stack:"aisstream.io · Event Hubs · Spark Structured Streaming · H3 · PydanticAI",
-  desc:"Live global ship-position firehose → congestion index + anomaly incident agent. Real streaming, scope-capped at 2 weeks.",
-  del:["Websocket ingester → Event Hubs running 24h+","Spark Structured Streaming with watermarking (late-data test passed)","H3 geospatial bucketing","Gold: congestion index vs 7-day baseline","Anomaly rule + PydanticAI IncidentReport agent","Alert channel end-to-end test","Plain-English watermarking explanation written","2 ADRs, README, demo clip"]},
- {id:"ts",title:"TS · TypeScript Track",wr:"Daily W1–14 · Deep W15–16",stack:"TypeScript · Node · MCP SDK · Next.js · Vercel · vitest",
-  desc:"30–45 min/day reading + reviewing AI-generated TS. Then two real builds: MCP server port and the vendor-graph explorer UI.",
-  del:["TS handbook core sections read (once)","Daily habit W1–14: review every AI-generated TS line","MCP server ported to TypeScript","TS server used from Claude Desktop (screenshot)","Next.js vendor-graph explorer built","Deployed on Vercel — live demo URL","Agent brief triggerable from the UI","Diary: 10+ TS idioms learned from reviewing"]}
+ {id:"p1",title:"P1 · Procurement Intelligence",wr:"Weeks 3–8",stack:"Python · DuckDB/dbt · Fabric (one slice) · TypeScript UI · MCP if it earns it",
+  desc:"UK Find a Tender ONLY, on the correct (ocid, release_id) historical grain, matched to Companies House with human review and source links everywhere. Small usable UI from Week 4. Deferred until a user question or a measured eval justifies it: second country, sanctions screening (licensing), graph traversal beyond direct relationships, reranking, autonomous agent behaviour.",
+  del:["Architecture diagram BEFORE code","Find a Tender bronze on (ocid, release_id) — tender/award/update/cancel distinguished","Idempotency proven on business keys + values (not row counts)","Silver normalization + derived current status, no double-counting","Entity resolution v1 + written labeling rules, hard negatives, unknown class","Crude review UI in Weeks 3–4 (search, results, source links, accept/reject)","Candidate coverage measured separately from end-to-end matching","Precision, recall AND review workload reported","Officer relationships: type + provenance + dates (never 'ownership')","Gold marts: award share, awarded value, buyer concentration","Frozen split-by-entity holdout eval","One scheduled pipeline with retries, backfills and alerting","Deterministic workflow + bounded LLM call; durable human approval","Prompt-injection red-team via a hostile scraped document","One bounded slice deployed on Fabric — secured, monitored, teardown-listed","Eval regression gate in GitHub Actions","Python MCP server — only if it earns its place","2+ external walkthroughs + one documented recurring user question","3+ ADRs, README, Loom walkthrough"]},
+ {id:"p2",title:"P2 · Litigation Filing Workflow",wr:"Weeks 9–12",stack:"Python · CourtListener/RECAP · Pydantic · Fabric",
+  desc:"One practice area, a bounded corpus described honestly (the filings I processed — never the provider's archive size), on API access I verified myself. Selection, extraction, cited briefs, durable human review. The workflow is the product: CourtListener already ships its own MCP server. Deferred: judge/firm outcome scorecards, broad party graphs, outcome comparisons.",
+  del:["Architecture diagram BEFORE code","MY CourtListener/RECAP access tier + costs verified","One practice area + one concrete use case chosen","One domain reviewer identified + their acceptance rubric","Bounded corpus ingested, size stated honestly (docket entries, not documents)","Document version store — every revision kept","Selection + extraction: meaningful vs cosmetic, tested on 20 labeled diffs","Incremental monitoring lag measured from RECAP-appearance time","Cited FilingBrief — passage + document + version on every claim","Claim-support, locator-correctness, coverage and abstention reported separately","Durable human review that survives a restart","Audit trail on every decision + guardrail trigger screenshot","Reviewer acceptance recorded","One Agent Skill — conditional, only if a use case exists","2+ ADRs, README, Loom walkthrough"]},
+ {id:"p3",title:"P3 · Maritime Traffic Intelligence",wr:"Conditional · Jan slot at most",stack:"aisstream.io · Event Hubs (Standard) · Spark Structured Streaming · H3",
+  desc:"[CONDITIONAL — Jan slot only if P1/P2 stable + role/client justifies] Live ship-position firehose → an explicitly experimental congestion proxy + anomaly incident reports. Event Hubs Standard tier is required for the Kafka interface; Spark watermarks give a one-sided guarantee only.",
+  del:["Websocket ingester → Event Hubs (Standard tier — Kafka needs it) running 24h+","Watermark tests stating operator, output mode and the one-sided guarantee","Checkpoint-recovery + replay tests","H3 geospatial bucketing","Vessel counts + coverage diagnostics","Congestion proxy labelled explicitly experimental","7-day baseline collected BEFORE use; simulated surges labelled simulated","No cause inference from spikes","2 ADRs, README, demo clip"]},
+ {id:"ts",title:"TS · TypeScript & Interface Track",wr:"Daily W1–14 · Deep W15–16",stack:"TypeScript · Node · Next.js · vitest",
+  desc:"30–45 min/day implementing one small change, not just reading. Then JS runtime fundamentals and the P1 interface: search, source detail, review controls, deployed. The compulsory TS MCP port is dropped — independent debugging and a working interface are the proficiency test.",
+  del:["TS handbook core sections read (once)","Daily habit W1–14: implement one small change, note one idiom","JS runtime fundamentals: promises, async errors, modules, fetch + runtime validation","45 min/week independent debugging — no generated code","Weekly explain-and-modify exercise with no script","P1 interface improved in TypeScript","Interface deployed — live demo URL","Diary: 10+ TS idioms learned by implementing them"]}
 ];
 const BUDGET=[
- ["DP-750 Exam (Azure Databricks DE)",165],["DP-600 Exam (Fabric Analytics)",165],
+ ["DP-700 Exam (Fabric Data Engineer)",165],["DP-600 Exam (Fabric Analytics — conditional)",165],
  ["Azure credits (Databricks, Event Hubs, OpenAI)",200],["Claude + OpenAI API credits",70],
  ["AWS usage (Lambda, S3, secondary)",60],["Loom Pro (1 month)",15],
  ["Fiverr gig thumbnails",40],["Domain + portfolio site",20],
  ["VPS for MCP server",10],["AWS DEA exam (optional)",75],["Buffer",180]
 ];
 const CERTS=[
- {id:"dp750",primary:true,name:"DP-750 · Azure Databricks Data Engineer Associate",meta:"~$165 · ~120 min · Target: Week 18",why:"Validates Databricks inside the Microsoft ecosystem where your Fabric clients live. Your project work covers most exam topics.",
-  chk:["Workspaces & cluster architecture","Delta Lake: transactions, time travel, Z-Order","PySpark transformations & optimization","Unity Catalog governance","Pipelines & monitoring","Security: secrets, RBAC, networking","Practice exam ≥80%"]},
- {id:"dp600",primary:false,name:"DP-600 · Fabric Analytics Engineer Associate",meta:"~$165 · 100 min · Target: +3–4 weeks after DP-750",why:"Completes the Microsoft data platform story: lakehouses, warehouses, semantic models, Power BI, governance.",
+ {id:"dp750",primary:true,name:"DP-700 · Fabric Data Engineer Associate",meta:"~$165 (confirm NG checkout price) · Target: Jan 2027 window, book only when practice is stable",why:"Fabric-first choice (DP-750 Azure Databricks also exists and remains the alternative). Covers ingestion/transformation, security, monitoring — SQL, PySpark, KQL.",
+  chk:["Ingest & transform (pipelines, dataflows, notebooks)","Lakehouse/Warehouse/Eventhouse decisions","Delta + medallion in Fabric","Security, governance, monitoring","Official practice assessment — stable scores","Explain every missed practice question"]},
+ {id:"dp600",primary:false,name:"DP-600 · Fabric Analytics Engineer Associate",meta:"~$165 · 100 min · Conditional — not scheduled in this programme",why:"Completes the Microsoft data platform story: lakehouses, warehouses, semantic models, Power BI, governance. Only if analytics/semantic-model work becomes the goal — not to 'complete the pair'.",
   chk:["Lakehouse vs Warehouse decisions","Fabric Data Factory pipelines","Semantic models + Power BI","SQL / KQL / DAX","Governance & access control","Practice exam"]},
- {id:"dea",primary:false,name:"AWS DEA-C01 (optional third)",meta:"$150 ($75 w/ SAA voucher) · Only after both Microsoft certs",why:"Cross-cloud breadth. Your SAA makes it easier. Do not prioritize.",chk:["Decide after Week 18"]}
+ {id:"dea",primary:false,name:"AWS DEA-C01 (optional third)",meta:"$150 ($75 w/ SAA voucher) · Only after both Microsoft certs",why:"Cross-cloud breadth. Your SAA makes it easier. Do not prioritize — one exam this programme.",chk:["Decide after Week 18"]}
 ];
 const MARKET_NOW=[
  "Raise Upwork rate to $85/hr — TODAY (Week 1, not Week 17)",
@@ -533,9 +533,9 @@ const MARKET_LAUNCH=[
  "GitHub profile README updated with positioning",
  "Loom walkthrough recorded for all 3 projects",
  "Certs added to LinkedIn + Upwork when passed",
- "Raise rates 30% after DP-750"
+ "Raise rates 30% after DP-700"
 ];
-const RATES=[["85","Today — 888 reviews justify it"],["100","After Project 1 ships"],["120","After DP-750"],["150","After full portfolio + DP-600"]];
+const RATES=[["85","Today — 888 reviews justify it"],["100","After Project 1 ships"],["120","After DP-700"],["150","After two operated systems + a paid pilot"]];
 /* ============ STATE ============ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -647,7 +647,7 @@ function renderDashboard(){const cw=curWeek(),cd=curDay(),ph=phaseOf(cw),wk=WEEK
  if(isCraftDay&&drill)sq+=`<div class="task"><span>🛠️</span><div class="txt"><b>Friday craft drill:</b> ${esc(drill.n)} <span style="color:var(--t3)">— applied to ${esc(drill.a)}</span></div></div>`;
  if(isCamDay)sq+=`<div class="task"><span>🎥</span><div class="txt"><b>Camera rep (5–10 min):</b> low stakes, just talk. Content Engine tab has your prompt.</div></div>`;
  if(dow===5)sq+=`<div class="task"><span>🎯</span><div class="txt"><b>Mission check (Fridays):</b> open Mission Control — is the GTV checklist on schedule?</div></div>`;
- sq+=`<div class="task"><span>⌨️</span><div class="txt"><b>TypeScript 30–45 min:</b> read/review today's AI-generated TS, note one idiom.</div></div>
+ sq+=`<div class="task"><span>⌨️</span><div class="txt"><b>TS/JS 30–45 min:</b> implement one small change (not just reading); note one idiom.</div></div>
       <div class="task"><span>📖</span><div class="txt"><b>Diary:</b> one paragraph — decision, why, trade-off.</div></div>`;
  html+=`<div class="card" style="margin-bottom:16px"><h3 style="font-size:15px;margin-bottom:8px">Daily threads</h3>${sq}</div>`;
  // gate + overall
@@ -662,26 +662,27 @@ function renderDashboard(){const cw=curWeek(),cd=curDay(),ph=phaseOf(cw),wk=WEEK
 
 /* ============ MISSION CONTROL ============ */
 const KEYDATES=[
- {d:"2026-09-06",label:"Sep 6, 2026",what:"Flagship 1 + MCP live (Week 8)"},
- {d:"2026-10-04",label:"Oct 4",what:"Regulatory agent shipped (Week 12)"},
- {d:"2026-11-01",label:"Nov 1",what:"TS builds + live UI (Week 16)"},
- {d:"2026-11-15",label:"Nov 15",what:"Sprint complete · DP-750 sat"},
- {d:"2027-01-31",label:"Dec–Jan",what:"GTV evidence file written"},
- {d:"2027-02-28",label:"Feb 2027",what:"File GTV endorsement (£766)"},
- {d:"2027-04-30",label:"Mar–Apr 2027",what:"Endorsement decision window"}
+ {d:"2026-10-11",label:"Oct 11, 2026",what:"P1 first release + small UI (Week 4)"},
+ {d:"2026-11-08",label:"Nov 8",what:"P1 reliable · evaluated · Fabric slice deployed (Week 8)"},
+ {d:"2026-12-06",label:"Dec 6",what:"P2 litigation filing workflow shipped (Week 12)"},
+ {d:"2027-01-03",label:"Jan 3",what:"Both systems OPERATING (logs, fixes, stable demos)"},
+ {d:"2027-01-17",label:"Jan 17",what:"18-wk backbone complete · exam window opens (DP-700 when ready)"},
+ {d:"2027-02-28",label:"Feb",what:"Conversion: interviews, pilots, GTV evidence file"},
+ {d:"2027-03-31",label:"Mar 2027",what:"GTV file-IF-READY checkpoint (£561 endorsement)"},
+ {d:"2027-05-31",label:"Apr–May 2027",what:"Decision window (if filed)"}
 ];
 const GTV_ITEMS=[
- ["Passport valid 2+ years — verified","due Aug"],
- ["Transcripts + degree certificate ordered","due Aug"],
- ["3 referees shortlisted and briefed","due Sep"],
- ["Client reference letter #1 secured","due Oct"],
- ["Client reference letter #2 secured","due Oct"],
- ["Public talk / meetup recording delivered","due Nov"],
- ["50+ technical posts published (see Content tab)","due Nov"],
- ["Income growth documented: $25→$85–120/hr proof pack","due Dec"],
- ["10 evidence items selected + endorsement narrative drafted","due Jan"],
- ["Optional adviser review booked","due Jan"],
- ["Endorsement FILED","due Feb 2027"]
+ ["Passport valid 2+ years — verified","due Sep"],
+ ["GTV evidence matrix built (criterion→evidence→gap)","due Sep"],
+ ["Referee triage: 3 people who knew your work BEFORE Mar 2026 (12-month rule)","due Sep"],
+ ["Client reference letter #1 secured (long-term client)","due Nov"],
+ ["Client reference letter #2 secured","due Dec"],
+ ["Public talk / recorded demo delivered","due Jan"],
+ ["Consistent public trail: weekly posts + biweekly demos on track","due Jan"],
+ ["Income evidence pack: effective paid rates documented","due Feb"],
+ ["10 evidence items selected + narrative drafted","due Feb"],
+ ["Immigration adviser consulted (consultancy-exclusion risk assessed)","due Feb"],
+ ["File-if-ready decision made (file ONLY if strong)","due Mar 2027"]
 ];
 const PLANB_ITEMS=[
  "German embassy Lagos: appointment lead time checked (August!)",
@@ -707,7 +708,7 @@ function renderMission(){const nki=nextKeyIdx();
  // North Star banner
  html+=`<div class="next-card"><div class="lab">North Star</div>
   <div class="big">One sprint, three payloads: Income · Portfolio · Visa evidence.</div>
-  <div class="ctx"><span>Every week of building feeds all three. Finish the sprint by Nov 15 → file UK Global Talent endorsement Feb 2027 → decision by April.</span></div></div>`;
+  <div class="ctx"><span>Every week of building feeds all three. 18-week backbone → two operated systems → GTV <b>file-if-ready</b> Mar 2027 → decision Apr–May.</span></div></div>`;
  // Key dates strip
  html+=`<div class="kd-strip">${KEYDATES.map((k,i)=>{const cls=nki===-1?"past":(i===nki?"next":(i<nki?"past":""));
   return`<div class="kd ${cls}"><div class="kdd">${esc(k.label)}${i===nki?" · NEXT":""}</div><div class="kdw">${esc(k.what)}</div></div>`;}).join("")}</div>`;
@@ -764,7 +765,7 @@ function cycleContent(id){const v=(state.content[id]||0);state.content[id]=(v+1)
 function newCam(){state.camIdx=Math.floor(Math.random()*CAMERA.length);save();renderContent();}
 function camDone(){state.camDone++;touch();save();renderContent();toast("🎥 Rep done. +10 XP. Less shy already.");}
 function renderContent(){const cw=curWeek();const posted=Object.values(state.content).filter(v=>v===2).length;
- let html=`<div class="page-title">Content Engine</div><div class="page-sub">3 posts/week (Mon · Wed · Fri) = 54 posts in 18 weeks. Every post comes from the build. Formula: artifact + lesson + opinion.</div>
+ let html=`<div class="page-title">Content Engine</div><div class="page-sub">3 ideas/week are a MENU — required floor is 1 substantive post/week + a demo every 2 weeks. Every post comes from the build. Formula: artifact + lesson + opinion.</div>
  <div class="stats" style="grid-template-columns:repeat(3,1fr)">
   <div class="stat"><div class="v" style="color:var(--accent)">${posted}<span style="font-size:14px;color:var(--t3)">/54</span></div><div class="k">Posted</div></div>
   <div class="stat"><div class="v" style="color:var(--amber)">${Object.values(state.content).filter(v=>v===1).length}</div><div class="k">Drafted</div></div>
@@ -785,7 +786,7 @@ function renderContent(){const cw=curWeek();const posted=Object.values(state.con
 /* ============ DEV CRAFT ============ */
 function toggleCraft(id){const i=state.craft.indexOf(id);if(i>-1)state.craft.splice(i,1);else{state.craft.push(id);touch();}save();renderCraft();}
 function renderCraft(){const cw=curWeek();
- let html=`<div class="page-title">Developer Craft</div><div class="page-sub">One Friday drill per week, always applied to that week's real project. This is what makes you a cross-tech engineer, not just a specialist.</div>`;
+ let html=`<div class="page-title">Developer Craft</div><div class="page-sub">One Friday drill per week, applied to that week's real project. Five are <b>required</b> (bash, jq/awk/sed, git advanced, Docker, GitHub Actions, secrets hygiene) — the rest are an optional menu.</div>`;
  CRAFT.forEach(c=>{const done=c.k.every((_,i)=>state.craft.includes(`c${c.w}k${i}`));
   html+=`<div class="card" style="margin-bottom:12px;${c.w===cw?'box-shadow:0 0 0 1px var(--accent)':''}">
    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><span class="wn" style="font-size:11px;font-weight:800;color:var(--t3)">W${c.w}</span><b style="flex:1;font-size:14px">${esc(c.n)} ${done?"✓":""}</b><span style="font-size:11px;color:var(--cyan)">→ ${esc(c.a)}</span></div>
@@ -857,7 +858,7 @@ function toggleCertChk(id){const i=state.certChk.indexOf(id);if(i>-1)state.certC
 const BSTAT={P:"Pending",D:"Paid",S:"Saved"};
 function renderBudget(){const total=BUDGET.reduce((a,b)=>a+b[1],0);const spent=BUDGET.reduce((a,b,i)=>a+((state.budget[i]||"P")==="D"?b[1]:0),0);
  const pct=Math.round(spent/total*100);const col=pct<60?"var(--green)":pct<85?"var(--amber)":"var(--red)";
- let html=`<div class="page-title">Budget & Certifications</div><div class="page-sub">$${total} total. Free tiers do the heavy lifting — Fabric trial, Companies House, OpenSanctions, aisstream, Federal Register: all $0.</div>
+ let html=`<div class="page-title">Budget & Certifications</div><div class="page-sub">$${total} total (v4 cap: $1,000). Free tiers do the heavy lifting — Fabric trial (60 days, confirm what's left), Companies House, CourtListener/RECAP within your own verified tier. Note: OpenSanctions bulk data is free for <b>non-commercial</b> use only.</div>
  <div class="card" style="margin-bottom:16px"><div style="display:flex;justify-content:space-between"><b>$${spent} spent</b><span style="color:var(--t2)">$${total-spent} remaining</span></div>
  <div class="budget-bar"><i style="width:${pct}%;background:${col}"></i></div>
  <table class="tbl"><tr><th>Item</th><th>Budget</th><th>Status</th></tr>
@@ -870,7 +871,7 @@ function renderBudget(){const total=BUDGET.reduce((a,b)=>a+b[1],0);const spent=B
    <div style="font-size:13px;color:var(--t2);background:var(--bg2);border-radius:9px;padding:10px 12px;margin-bottom:10px">${esc(c.why)}</div>
    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px">${CS.map(s=>`<button class="cstat-btn ${st===s?'s2':''}" onclick="setCert('${c.id}','${s}')">${s}</button>`).join("")}</div>
    ${c.chk.map((k,i)=>{const id=c.id+"c"+i;const dn=state.certChk.includes(id);return`<div class="task ${dn?'complete':''}"><div class="cbox ${dn?'done':''}" onclick="toggleCertChk('${id}')">${dn?"✓":""}</div><div class="txt" style="font-size:12.5px">${esc(k)}</div></div>`;}).join("")}</div>`;}).join("");
- html+=`<div class="card" style="border-color:#3a1620"><h3 style="font-size:13px;color:var(--red);margin-bottom:8px">DO NOT TARGET</h3><div style="font-size:13px;color:var(--t2)">✗ Standalone Databricks DE (redundant w/ DP-750) · ✗ AI-102 (retired) · ✗ AWS AI Practitioner (too basic) · ✗ Google GenAI Leader (no technical signal)</div></div>`;
+ html+=`<div class="card" style="border-color:#3a1620"><h3 style="font-size:13px;color:var(--red);margin-bottom:8px">DO NOT TARGET</h3><div style="font-size:13px;color:var(--t2)">✗ DP-600 'to complete the pair' (only if analytics becomes the goal) · ✗ AI-102 (retired) · ✗ AWS AI Practitioner (too basic) · ✗ Google GenAI Leader (no technical signal)</div></div>`;
  $("#view-budget").innerHTML=html;}
 
 /* ============ SETTINGS ============ */
